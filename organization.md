@@ -79,6 +79,8 @@
 | Currículo: puxar dos certificados | `curriculo/EscolherCertificado.jsx` (copia só o título; nunca o link do Storage) |
 | Currículo: aparência da página (margens, tamanhos, quebras) | `src/utils/curriculoLayout.js` (PURO): `montarPaginas` → serve à prévia E ao PDF; larguras em `fontesPdf.js`; arquivo em `pdfDeTexto` (`pdf.js`) |
 | Currículo: dicas/avisos da revisão | `src/utils/curriculoRevisao.js` (PURO): `revisarCurriculo` |
+| Projetos: lista, tela do projeto (módulos, ideias por urgência), formulários | `components/VisaoProjetos.jsx` + `components/projetos/` (`TelaProjeto` na casca da tela da cadeira, `FormularioProjeto`, `FormularioIdeia`, `FormularioModulo`, todos em portal); ações no `App.jsx` ("ações projetos", tela aberta por `projetoVistoId`); CSS `projetos.css` (prefixo `tp-`) |
+| Projetos: regras (sanitização, ordem por urgência, módulos, Desfazer, backup) | `src/utils/projetos.js` (PURO): `ideiasDoFiltro`/`compararIdeias`, `salvarIdeia`, `alternarIdeia`, `excluirModulo` (ideias ficam sem módulo)/`devolverModulo`, `projetosDoBackup` |
 | Coloração leve das linhas (compromissos, afazeres, certificados, lista do dia) | `.item-lista` em `listas.css` e `.detalhe-dia .data-item` em `calendario.css` (`--cor-item`); cards: `.card-cadeira::before` em `cadeiras.css` |
 | Lembretes: UI | `ui/ModalLembretes.jsx` (Sidebar → Ajustes → Lembretes), `ui/SeletorLembretes.jsx` (form do compromisso, com `personalizavel`), `ui/AdicionarLembrete.jsx` ("+ Adicionar" valor | h/dia/semana: compromisso e data importante); CSS `lembretes.css` |
 | Push / clique na notificação / cache offline | `src/sw.js` (service worker próprio, `injectManifest` no `vite.config.js`) |
@@ -113,6 +115,9 @@ curriculo            { dados { nome, cargo, local, telefone, email, linkedin, gi
                        secoes { [idModulo]: item[] }, ordem: idModulo[], modulosLivres: [{ id, titulo, tituloEn }] }
                        ← opcional no doc (fora das Rules); item = { id, oculto?: true, en?: { campo: tradução }, campos string }
                        módulos: formacao, experiencia, projetos, habilidades, atividades, certificacoes, premios, idiomas (meses "YYYY-MM"; `pontos` = um por linha)
+projetos[]           { id, titulo, cor, link? (https), criadoEm, modulos[] { id, nome },
+                       ideias[] { id, titulo, descricao?, urgencia 1|2|3, moduloId?, feito, concluidoEm?, criadoEm } }
+                       ← lista exigida nas Rules (como certificados); sem migração (ausente = [])
 ```
 Fora do AppData (subcoleções de `users/{uid}`, não passam pelo `persist()`): `backups/{ts}` (snapshots, #8),
 `dispositivos/{id}` `{ token, aparelho, criadoEm, atualizadoEm, testeEm?, testeRespondidoEm? }` (app grava; Rules limitam campos),
@@ -196,6 +201,7 @@ UFPE/
 │       ├── baixarCertificado.test.js  Opções/nome do download, PDF a partir de JPEG, fetch (offline, CORS, 404, cancelar)
 │       ├── arquivos.test.js       Envio/exclusão no Storage com o SDK simulado (cancelar, falha, progresso)
 │       ├── curriculo.test.js      Currículo: sanitização (nada some), edição, textos, documento, revisão, backup, inglês, módulos livres
+│       ├── projetos.test.js       Projetos: sanitização (nada some), validação, ordem por urgência/filtro de módulo, edição, Desfazer, backup
 │       ├── curriculoPdf.test.js   Larguras/codificação, quebra de linha, 1 página, pé de página, PDF bem formado, links
 │       ├── lembretes.test.js      #23: sanitização, fuso, listarLembretes (padrão/próprio/[]/feito/excluída/vigência/sem hora), textos do push, dedupe, estado do aparelho
 │       └── integridade.test.js    Estático: ícones PWA (existem; maskable 192/512 opacos), título da aba, ordem/escopo do CSS, .env, regressões de UI,
@@ -210,7 +216,7 @@ UFPE/
     │                    watchdog de 12s no loading (reload no máx. 1×/sessão, depois TelaErroCarga), TODAS as ações CRUD, alternar concluído,
     │                    mover instância, excluir instância, limpar concluídos, export/import/restore,
     │                    gravar() (persist + aviso de recusa, #44), excluir com Desfazer (#18), entrar() (aviso de login),
-    │                    roteamento por `aba` ("hoje" = inicial | "visaogeral" | "afazeres" | "compromissos" | "rotinas" | "cadeiras" | "agenda" | "certificados" | "curriculo");
+    │                    roteamento por `aba` ("hoje" = inicial | "visaogeral" | "afazeres" | "compromissos" | "rotinas" | "cadeiras" | "agenda" | "certificados" | "curriculo" | "projetos");
     │                    cadeiras/agenda exigem período ativo; rotinas/compromissos/afazeres não
     ├── sw.js            Service worker (injectManifest): precache do app shell + fallback /index.html, `push` (mostra a
     │                    notificação a partir de `data` {titulo, corpo, tag, url}), `notificationclick` (foca/abre o app)
@@ -290,6 +296,8 @@ UFPE/
     │   ├── fontesPdf.js          PURO: larguraDoTexto (Helvetica), textoParaPdf (Windows-1252 + perdidos), codigoNaFonte
     │   ├── curriculo.js          PURO: MODULOS/CAMPOS_DADOS, sanitizarCurriculo, curriculoVazio, curriculoDoBackup, edição (salvarItem, excluirItem,
     │   │                         moverItem, moverModulo, alternarOculto…), erroDoRascunho, documentoDoCurriculo, nomeDoArquivo
+    │   ├── projetos.js           PURO: sanitizarProjetos, erroDoProjeto/erroDaIdeia/erroDoModulo, ideiasDoFiltro, salvar/excluir/devolver
+    │   │                         (projeto, ideia, módulo), alternarIdeia, projetosDoBackup, corDoProjeto
     │   ├── curriculoIdiomas.js   PURO: IDIOMAS, TEXTOS (pt/en), nivelEmIngles, linguaEmIngles
     │   ├── curriculoLayout.js    PURO: montarPaginas (cabe em 1 página encolhendo a letra; não separa título do conteúdo), quebrarLinhas
     │   ├── curriculoRevisao.js   PURO: revisarCurriculo → avisos essenciais/melhorias
@@ -314,7 +322,7 @@ UFPE/
     │   ├── desfazer.js           reinserirPorId, reinserirVarios, separarRemovidos (#18)
     │   └── id.js                 uid() — crypto.randomUUID (#29); sem contexto seguro, 16 chars aleatórios
     ├── components/
-    │   ├── Sidebar.jsx           Nav (Cadeiras, Rotinas, Compromissos, Afazeres, Certificados, Currículo · Visão geral: Hoje, Calendário geral, Agenda da semana), Backup
+    │   ├── Sidebar.jsx           Nav (Cadeiras, Rotinas, Compromissos, Afazeres, Certificados, Currículo, Projetos · Visão geral: Hoje, Calendário geral, Agenda da semana), Backup
     │   │                         (exportar/importar/restaurar nuvem), conta/login, status de sync. Menu deslizante no mobile
     │   ├── VisaoHoje.jsx         Tela inicial (#31): aviso de atrasados (abre o calendário no dia) + < data > + ListaDoDia do dia (sem filtros, sem arrasto); botão "Hoje" volta
     │   ├── VisaoGeral.jsx        Calendário geral: filtros, calendário e, EMBAIXO, a ListaDoDia "Eventos em DD/MM";
@@ -332,6 +340,8 @@ UFPE/
     │   ├── VisaoCertificados.jsx Busca + filtro de tags + "+", linhas coloridas que abrem o arquivo (link)
     │   ├── certificados/         FormularioCertificado (modal criar/editar, envio com progresso) · OpcoesCertificado (modal Abrir/Baixar) · FiltroTags (popover) · SeletorTags (dropdown)
     │   ├── VisaoCurriculo.jsx    Gerador de currículo: revisão, módulos e prévia lado a lado (celular: Editar | Prévia), "Baixar PDF"
+    │   ├── VisaoProjetos.jsx     Lista de projetos (só o nome, na cor; lápis/lixeira) + "Novo projeto"
+    │   ├── projetos/             TelaProjeto (módulos como abas, "+ Adicionar ideia", Concluídas recolhida) · FormularioProjeto · FormularioIdeia · FormularioModulo
     │   ├── curriculo/            ModuloCurriculo (lista + olho/↑↓) · FormularioCurriculo (modal por campos, rascunho, tradução) · EscolherCertificado (modal) · PreviaCurriculo (SVG)
     │   ├── VisaoAgenda.jsx       Filtros cadeiras/rotinas, grade semanal posicionada por %, lista de próximas datas
     │   ├── PainelCadeira.jsx     Drawer: nome (salva no blur), cor, vigência De/Até (grava a cada data válida, #19), resumo e seções recolhíveis Horários/Links/Datas (#21)
@@ -379,6 +389,7 @@ UFPE/
         │                       modal de lembretes da data, boletim e caixa final (cores de status próprias)
         ├── certificados.css    Topo (título · busca + filtro · +), popover de tags, linha e formulário de certificado
         ├── curriculo.css       Duas colunas, módulos, revisão, página da prévia, formulário
+        ├── projetos.css        Lista de projetos, formulários, peças da tela do projeto (link, módulos, barra, ideias)
         ├── calendario.css      filtro-chip, cabeçalho e grid do calendário, células (estados hoje/selecionada/avaliação/arrasto, #24), pontos, marcadores, menu "+", .detalhe-dia (lista do dia, sem altura fixa)
         ├── hoje.css            Cabeçalho < data > da tela Hoje (.hoje-nav centralizada, largura fixa; "+" absoluto à direita), atalho "Hoje" na linha do título (.hoje-header, absoluto + padding reservado), menu do + abre para dentro, aviso de atrasados (.aviso-atrasados)
         ├── modal.css           .modal-overlay/.modal (z 100), .btn-perigo, lista de restaurar, .toast (z 90) + .toast-progresso (barra de tempo do Desfazer)

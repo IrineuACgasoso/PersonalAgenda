@@ -96,6 +96,7 @@ Marcação: `[ ]` aberto · `[~]` em andamento · `[x]` feito (manter 1–2 sess
 ---
 
 ## ✅ Feito recentemente
+- [x] Tela **Projetos** (repositório de ideias: módulos, urgência, concluídas) (2026-11-28). **Falta o usuário:** publicar as Rules (`firebase deploy --only firestore:rules`).
 - [x] Currículo: #58 puxar dos certificados · #59 versão em inglês · #60 módulos livres (2026-11-25).
 - [x] Tela **Currículo** (gerador de PDF, prévia, revisão) + Agenda da semana em "Visão geral" (2026-11-25).
 - [x] Tela **Certificados** (arquivos no Firebase Storage, tags, busca) + coloração leve nas linhas de compromissos, afazeres e da lista do dia (Hoje e calendário) (2026-11-23). Storage ativado e as duas regras (`storage`, `firestore:rules`) publicadas pelo usuário.

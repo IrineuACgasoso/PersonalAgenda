@@ -482,4 +482,29 @@
   .modal.modal-lembretes-data {
     max-width: none;
   }
+
+  /* Projetos: módulos numa faixa que rola de lado (podem ser muitos);
+     "+ Adicionar ideia" encolhe para caber ao lado do módulo aberto. */
+  .tp-modulos {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: 100%;
+    margin: 12px 0 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tp-modulos > * {
+    flex-shrink: 0;
+  }
+
+  .tp-modulos .tela-cadeira-aba {
+    padding: 7px 12px;
+    white-space: nowrap;
+  }
+
+  .tp-barra .btn-primario {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
 }

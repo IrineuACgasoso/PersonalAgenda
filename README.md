@@ -112,6 +112,11 @@ Painel pessoal para organizar a vida acadêmica e a rotina: **períodos, cadeira
 - **Módulos próprios** com título livre (ex.: Voluntariado) e certificações **puxadas da tela Certificados** (copia o título; o link é o oficial do emissor, nunca o do arquivo guardado).
 - O PDF é gerado no próprio aparelho, **offline e sem nenhuma biblioteca** (`utils/curriculoLayout.js` + `utils/pdf.js`).
 
+### 💡 Projetos
+- Repositório de ideias para projetos pessoais e da faculdade: cada projeto tem nome, cor e um link de referência opcional (GitHub, site).
+- Na tela do projeto, as ideias ficam em **ordem de urgência** (a cor vem da urgência), com check de concluída, detalhes opcionais e **módulos** (ex.: Login) para ver só as ideias de uma parte do projeto.
+- Excluir ideia, módulo ou projeto tem "Desfazer"; excluir um módulo não apaga as ideias dele (ficam sem módulo).
+
 ### ☁️ Sincronização e backup
 - **Sem login:** dados salvos em `localStorage`.
 - **Com login Google:** sincronização em tempo real entre dispositivos via Firestore, com indicador de status (salvo, salvando, offline, erro) e horário da última sincronização.
@@ -157,6 +162,7 @@ type AppData = {
   tagsCertificados: Tag[];        // { id, nome }
   arquivosParaApagar: { caminho: string; desde: number }[];  // lixeira de 30 dias
   curriculo: Curriculo;           // { dados, resumo, resumoEn, secoes: { [modulo]: item[] }, ordem[], modulosLivres[] }
+  projetos: Projeto[];            // { id, titulo, cor, link?, modulos[{ id, nome }], ideias[{ id, titulo, descricao?, urgencia, moduloId?, feito }] }
   periodoAtivoId: string | null;
 };
 ```
@@ -319,7 +325,8 @@ src/
     ├── Sidebar.jsx
     ├── VisaoGeral.jsx       # Calendário mensal + drag-and-drop
     ├── VisaoAgenda.jsx      # Grade semanal
-    ├── VisaoCadeiras.jsx / VisaoRotinas.jsx / VisaoCompromissos.jsx / VisaoAfazeres.jsx / VisaoCertificados.jsx / VisaoCurriculo.jsx
+    ├── VisaoCadeiras.jsx / VisaoRotinas.jsx / VisaoCompromissos.jsx / VisaoAfazeres.jsx / VisaoCertificados.jsx / VisaoCurriculo.jsx / VisaoProjetos.jsx
+    ├── projetos/            # TelaProjeto (ideias por módulo) + formulários
     ├── PainelCadeira.jsx / PainelRotina.jsx   # Drawers de edição
     ├── abas/                # Horários, Links, Datas
     └── ui/                  # SeletorData, SeletorCor, SecaoLista, ResumoCadeira/Rotina, ...

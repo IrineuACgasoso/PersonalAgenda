@@ -1,0 +1,213 @@
+/* projetos.css — VisaoProjetos.jsx + components/projetos/*.
+   A lista reusa .item-lista (listas.css) na cor do projeto; a tela do
+   projeto reusa a casca da tela da cadeira (.tela-cadeira*, tela-cadeira.css:
+   --cor e --cor-rgb vêm do style da caixa). Prefixo tp- nas peças próprias.
+   Mobile em mobile.css. */
+
+.projetos-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.projetos-topo .titulo-pagina {
+  margin: 0;
+}
+
+.projetos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Linha do projeto: a linha inteira abre a tela; lápis e lixeira ficam por cima. */
+.item-lista.projeto {
+  position: relative;
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+.projeto-abrir {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--texto);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.projeto-abrir::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--raio-sm);
+}
+
+button.projeto-abrir:focus-visible {
+  outline: none;
+}
+
+.projeto-abrir:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.item-lista.projeto > .icon-btn-ghost {
+  position: relative;
+  z-index: 1;
+}
+
+.projeto-seta {
+  flex-shrink: 0;
+  color: var(--texto-sutil);
+}
+
+.item-lista.projeto:hover .projeto-seta {
+  color: var(--texto);
+}
+
+.form-projeto {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-projeto .modal-acoes {
+  margin-top: 4px;
+}
+
+.form-projeto textarea.input {
+  resize: vertical;
+  min-height: 70px;
+  font-family: inherit;
+}
+
+/* ---------- tela do projeto ---------- */
+.tp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(var(--cor-rgb), 0.1);
+  color: var(--texto-fraco);
+  font-size: var(--fs-sutil);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.tp-link:hover {
+  color: var(--texto);
+  background: rgba(var(--cor-rgb), 0.2);
+}
+
+/* Módulos: mesmas "abas" da tela da cadeira, mas quebram linha (podem ser muitos). */
+.tp-modulos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 16px 0 12px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--vidro-borda);
+}
+
+.tp-modulos .tela-cadeira-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+}
+
+.tp-contagem {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.tp-novo-modulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border: 1px dashed rgba(var(--cor-rgb), 0.5);
+  border-radius: 10px;
+  background: none;
+  color: var(--texto-fraco);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tp-novo-modulo:hover {
+  color: var(--texto);
+  background: rgba(var(--cor-rgb), 0.08);
+}
+
+/* Barra acima das ideias: módulo aberto à esquerda, "+ Adicionar ideia" à direita. */
+.tp-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.tp-barra-info {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tp-barra-nome {
+  margin-right: 4px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tp-barra .btn-primario {
+  flex-shrink: 0;
+}
+
+.tp-ideias {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tp-ideias .secao-lista {
+  margin-top: 4px;
+}
+
+.ideia-descricao {
+  margin: 3px 0 0;
+  color: var(--texto-fraco);
+  font-size: var(--fs-sutil);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chip-meta.ideia-modulo {
+  background: rgba(var(--cor-rgb), 0.16);
+  color: var(--texto);
+}
+
+.tp-ideias > .lista-itens {
+  margin-top: 0;
+}

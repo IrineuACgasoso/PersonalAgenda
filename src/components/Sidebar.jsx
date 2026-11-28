@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar,
   Contact,
+  Lightbulb,
   ListChecks,
   Repeat,
   Star,
@@ -92,6 +93,9 @@ export default function Sidebar({
           </button>
           <button className={`nav-btn${aba === "curriculo" ? " ativo" : ""}`} onClick={() => irPara("curriculo")}>
             <Contact size={15} /> Currículo
+          </button>
+          <button className={`nav-btn${aba === "projetos" ? " ativo" : ""}`} onClick={() => irPara("projetos")}>
+            <Lightbulb size={15} /> Projetos
           </button>
         </div>
 

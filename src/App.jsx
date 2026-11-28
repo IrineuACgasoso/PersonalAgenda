@@ -13,6 +13,8 @@ import VisaoGeral from "./components/VisaoGeral";
 import VisaoHoje from "./components/VisaoHoje";
 import VisaoCertificados from "./components/VisaoCertificados";
 import VisaoCurriculo from "./components/VisaoCurriculo";
+import VisaoProjetos from "./components/VisaoProjetos";
+import TelaProjeto from "./components/projetos/TelaProjeto";
 import PainelCadeira from "./components/PainelCadeira";
 import TelaCadeira from "./components/TelaCadeira";
 import PainelRotina from "./components/PainelRotina";
@@ -42,6 +44,7 @@ import {
   tirarDaLixeira,
 } from "./utils/certificados";
 import * as cv from "./utils/curriculo";
+import * as pj from "./utils/projetos";
 import { motivoParaNaoExcluirPeriodo } from "./utils/cadeiras";
 import { conflitosDoHorario, fontesDeHorarios } from "./utils/conflitos";
 import {
@@ -97,6 +100,8 @@ export default function App() {
   const [cadeiraAbertaId, setCadeiraAbertaId] = useState(null);
   const [cadeiraVistaId, setCadeiraVistaId] = useState(null);
   const [rotinaAbertaId, setRotinaAbertaId] = useState(null);
+  // Projeto com a tela aberta (tocar na linha em Projetos).
+  const [projetoVistoId, setProjetoVistoId] = useState(null);
   const [modalPeriodo, setModalPeriodo] = useState(false);
   const [gatilhoNovoAfazer, setGatilhoNovoAfazer] = useState(null);
   const [gatilhoNovoCompromisso, setGatilhoNovoCompromisso] = useState(null);
@@ -161,6 +166,8 @@ export default function App() {
   // a v6 (#56): cada uma tem vigência própria opcional (dataInicio/dataFim).
   const rotinas = data.rotinas || [];
   const rotinaAberta = rotinas.find((r) => r.id === rotinaAbertaId);
+  // Só existe na aba Projetos: trocar de aba (ou excluir o projeto) fecha a tela.
+  const projetoVisto = aba === "projetos" ? (data.projetos || []).find((p) => p.id === projetoVistoId) : null;
   const compromissos = data.compromissos || [];
   // Padrões dos lembretes (#23), sempre completos.
   const preferenciasLembretes = sanitizarPreferenciasLembretes(data.lembretes);
@@ -553,6 +560,68 @@ export default function App() {
     avisarComDesfazer(`Módulo "${titulo}" excluído`, (d) => cv.devolverModuloLivre(d, removido));
   };
 
+  /* ---- ações projetos (regras em utils/projetos.js; módulos e ideias moram dentro do projeto) ---- */
+  const salvarProjeto = (projeto) => gravar((d) => pj.salvarProjeto(d, projeto, Date.now()));
+
+  // Com ideias, confirma antes (leva tudo junto); sempre dá para desfazer.
+  const excluirProjeto = async (id) => {
+    const projeto = (data.projetos || []).find((p) => p.id === id);
+    if (!projeto) return;
+    const quantas = projeto.ideias.length;
+    const ok =
+      quantas === 0 ||
+      (await confirmar(
+        `Excluir o projeto “${projeto.titulo}” e ${quantas === 1 ? "a ideia dele" : `as ${quantas} ideias dele`}?`,
+        { titulo: "Excluir projeto", textoConfirmar: "Excluir", perigo: true },
+      ));
+    if (!ok) return;
+    let removido = null;
+    const r = gravar((d) => {
+      const resultado = pj.excluirProjeto(d, id);
+      removido = resultado.removido;
+      return resultado.dados;
+    });
+    if (!gravouAlgo(r) || !removido) return;
+    if (projetoVistoId === id) setProjetoVistoId(null);
+    const { item, indice } = removido;
+    avisarComDesfazer(`Projeto "${item.titulo}" excluído`, (d) => ({
+      ...d,
+      projetos: reinserirPorId(d.projetos || [], item, indice),
+    }));
+  };
+
+  const salvarIdeia = (idProjeto, ideia) => gravar((d) => pj.salvarIdeia(d, idProjeto, ideia, Date.now()));
+  const alternarIdeia = (idProjeto, idIdeia) => gravar((d) => pj.alternarIdeia(d, idProjeto, idIdeia, Date.now()));
+
+  const excluirIdeia = (idProjeto, idIdeia) => {
+    let removido = null;
+    const r = gravar((d) => {
+      const resultado = pj.excluirIdeia(d, idProjeto, idIdeia);
+      removido = resultado.removido;
+      return resultado.dados;
+    });
+    if (!gravouAlgo(r) || !removido) return;
+    avisarComDesfazer(`Ideia "${removido.item.titulo}" excluída`, (d) => pj.devolverIdeia(d, idProjeto, removido));
+  };
+
+  const salvarModuloProjeto = (idProjeto, modulo) => gravar((d) => pj.salvarModulo(d, idProjeto, modulo));
+
+  // As ideias do módulo ficam sem módulo (não somem): sem confirmação, com Desfazer.
+  const excluirModuloProjeto = (idProjeto, idModulo) => {
+    let removido = null;
+    const r = gravar((d) => {
+      const resultado = pj.excluirModulo(d, idProjeto, idModulo);
+      removido = resultado.removido;
+      return resultado.dados;
+    });
+    if (!gravouAlgo(r) || !removido) return;
+    const n = removido.ideias.length;
+    const extra = n === 0 ? "" : n === 1 ? " (a ideia ficou sem módulo)" : ` (${n} ideias ficaram sem módulo)`;
+    avisarComDesfazer(`Módulo "${removido.modulo.nome}" excluído${extra}`, (d) =>
+      pj.devolverModulo(d, idProjeto, removido),
+    );
+  };
+
   /* ---- ações eventos concluidos / excluídos por instância ---- */
   const eventosConcluidos = data.eventosConcluidos || [];
   const eventosExcluidos = data.eventosExcluidos || [];
@@ -676,6 +745,7 @@ export default function App() {
         periodoAtivoId: importado.periodoAtivoId ?? null,
         ...certificadosDoBackup(importado, atual, Date.now()),
         ...cv.curriculoDoBackup(importado, atual),
+        ...pj.projetosDoBackup(importado, atual),
       }));
       if (r.ok) notificar("Backup importado.");
     };
@@ -707,6 +777,7 @@ export default function App() {
       ...escolhido.payload,
       ...certificadosDoBackup(escolhido.payload, atual, Date.now()),
       ...cv.curriculoDoBackup(escolhido.payload, atual),
+      ...pj.projetosDoBackup(escolhido.payload, atual),
     }));
     if (!r.ok) return;
     setRestaurandoNuvem(false);
@@ -838,6 +909,13 @@ export default function App() {
             onMoverModulo={moverModuloCurriculo}
             onExcluirItem={excluirItemCurriculo}
           />
+        ) : aba === "projetos" ? (
+          <VisaoProjetos
+            projetos={data.projetos || []}
+            onAbrir={setProjetoVistoId}
+            onSalvar={salvarProjeto}
+            onExcluir={excluirProjeto}
+          />
         ) : !periodoAtivo ? (
           <EstadoVazio
             texto="Crie um período para começar"
@@ -877,6 +955,20 @@ export default function App() {
           onAtualizar={(patch) => atualizarCadeira(cadeiraVista.id, patch)}
           onEditar={() => setCadeiraAbertaId(cadeiraVista.id)}
           onFechar={() => setCadeiraVistaId(null)}
+        />
+      )}
+
+      {projetoVisto && (
+        <TelaProjeto
+          key={projetoVisto.id}
+          projeto={projetoVisto}
+          onSalvarProjeto={salvarProjeto}
+          onSalvarIdeia={(ideia) => salvarIdeia(projetoVisto.id, ideia)}
+          onAlternarIdeia={(id) => alternarIdeia(projetoVisto.id, id)}
+          onExcluirIdeia={(id) => excluirIdeia(projetoVisto.id, id)}
+          onSalvarModulo={(modulo) => salvarModuloProjeto(projetoVisto.id, modulo)}
+          onExcluirModulo={(id) => excluirModuloProjeto(projetoVisto.id, id)}
+          onFechar={() => setProjetoVistoId(null)}
         />
       )}
 

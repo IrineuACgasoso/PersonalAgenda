@@ -82,5 +82,7 @@ export function resumoDoBackup(payload) {
   const certificados = tamanho(dados?.certificados);
   if (certificados > 0) partes.push(plural(certificados, "certificado", "certificados"));
   if (!curriculoVazio(dados?.curriculo)) partes.push("currículo");
+  const projetos = tamanho(dados?.projetos);
+  if (projetos > 0) partes.push(plural(projetos, "projeto", "projetos"));
   return partes.join(" · ");
 }
