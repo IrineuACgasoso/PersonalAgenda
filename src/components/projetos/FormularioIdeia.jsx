@@ -1,7 +1,7 @@
 // src/components/projetos/FormularioIdeia.jsx
 // Modal de criar/editar ideia, no formato do afazer: o que fazer, detalhes
-// opcionais, urgência (dá a cor da ideia) e módulo. Ideia nova nasce no
-// módulo que estava aberto na TelaProjeto. Portal: ver FormularioProjeto.
+// opcionais, urgência (dá a cor da ideia) e módulo (pasta). Ideia nova nasce
+// na pasta aberta na TelaProjeto; trocar o módulo aqui move a ideia. Portal: ver FormularioProjeto.
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "../ui/Dialogos.jsx";
@@ -10,11 +10,11 @@ import { URGENCIA_CORES, URGENCIA_LABELS } from "../../constants";
 import { uid as gerarId } from "../../utils/id";
 import { erroDaIdeia } from "../../utils/projetos";
 
-export default function FormularioIdeia({ ideia, modulos, moduloInicial, onSalvar, onFechar }) {
+export default function FormularioIdeia({ ideia, opcoes, pastaInicial, onSalvar, onFechar }) {
   const [titulo, setTitulo] = useState(ideia?.titulo || "");
   const [descricao, setDescricao] = useState(ideia?.descricao || "");
   const [urgencia, setUrgencia] = useState(ideia?.urgencia || 1);
-  const [moduloId, setModuloId] = useState(ideia ? ideia.moduloId || "" : moduloInicial || "");
+  const [moduloId, setModuloId] = useState(ideia ? ideia.moduloId || "" : pastaInicial || "");
   const [erro, setErro] = useState(null);
 
   const salvar = (e) => {
@@ -84,10 +84,10 @@ export default function FormularioIdeia({ ideia, modulos, moduloInicial, onSalva
             Módulo
           </label>
           <select id="ideia-modulo" className="input" value={moduloId} onChange={(e) => setModuloId(e.target.value)}>
-            <option value="">Sem módulo</option>
-            {modulos.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.nome}
+            <option value="">Direto no projeto</option>
+            {opcoes.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.rotulo}
               </option>
             ))}
           </select>

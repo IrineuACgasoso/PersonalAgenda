@@ -96,6 +96,7 @@ Marcação: `[ ]` aberto · `[~]` em andamento · `[x]` feito (manter 1–2 sess
 ---
 
 ## ✅ Feito recentemente
+- [x] Projetos como **pastas**: módulos dentro de módulos, concluídas/total com barrinha somando os níveis de baixo (2026-11-29).
 - [x] Tela **Projetos** (repositório de ideias: módulos, urgência, concluídas) (2026-11-28). **Falta o usuário:** publicar as Rules (`firebase deploy --only firestore:rules`).
 - [x] Currículo: #58 puxar dos certificados · #59 versão em inglês · #60 módulos livres (2026-11-25).
 - [x] Tela **Currículo** (gerador de PDF, prévia, revisão) + Agenda da semana em "Visão geral" (2026-11-25).

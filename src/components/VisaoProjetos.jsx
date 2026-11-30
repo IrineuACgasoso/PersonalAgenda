@@ -1,14 +1,15 @@
 // src/components/VisaoProjetos.jsx
 // Projetos: repositório de ideias para projetos pessoais e da faculdade.
-// A tela inicial lista só o NOME de cada projeto (linha na cor dele), com
-// lápis e lixeira; tocar na linha abre a TelaProjeto (ideias por módulo), que
+// A tela inicial lista o NOME de cada projeto (linha na cor dele) com o
+// progresso (concluídas/total de todas as ideias), lápis e lixeira; tocar na linha abre a TelaProjeto (ideias por módulo), que
 // o App controla (`onAbrir`). Regras em utils/projetos.js.
 import { useState } from "react";
 import { ChevronRight, Edit2, Plus, Trash2 } from "lucide-react";
 import { CORES } from "../constants";
-import { corDoProjeto } from "../utils/projetos.js";
+import { corDoProjeto, progressoDaPasta } from "../utils/projetos.js";
 import EstadoVazio from "./ui/EstadoVazio.jsx";
 import FormularioProjeto from "./projetos/FormularioProjeto.jsx";
+import Progresso from "./projetos/Progresso.jsx";
 
 function LinhaProjeto({ p, onAbrir, onEditar, onExcluir }) {
   return (
@@ -19,6 +20,7 @@ function LinhaProjeto({ p, onAbrir, onEditar, onExcluir }) {
           {p.titulo}
         </button>
       </div>
+      <Progresso progresso={progressoDaPasta(p)} rotulo={p.titulo} />
       <ChevronRight size={16} className="projeto-seta" aria-hidden="true" />
       <button
         className="icon-btn-ghost"

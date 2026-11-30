@@ -1,9 +1,9 @@
-// Projetos: src/utils/projetos.js (projetos, módulos e ideias por urgência)
+// Projetos: src/utils/projetos.js (projetos, módulos como pastas aninhadas e ideias por urgência)
 import { describe, it, expect } from "vitest";
 import {
   alternarIdeia,
+  caminhoDaPasta,
   compararIdeias,
-  contarIdeias,
   devolverIdeia,
   devolverModulo,
   erroDaIdeia,
@@ -12,15 +12,18 @@ import {
   excluirIdeia,
   excluirModulo,
   excluirProjeto,
-  ideiasDoFiltro,
+  ideiasDaPasta,
   linkDoProjeto,
+  opcoesDePasta,
+  porcentagem,
+  progressoDaPasta,
   projetosDoBackup,
   salvarIdeia,
   salvarModulo,
   salvarProjeto,
   sanitizarProjetos,
+  submodulos,
   textoDoLink,
-  textoQuantasIdeias,
 } from "../../src/utils/projetos.js";
 import { sanitizarDados, pareceVazio } from "../../src/utils/sanitizarDados.js";
 import { resumoDoBackup } from "../../src/utils/dialogos.js";
@@ -100,6 +103,32 @@ describe("sanitização (nada do projeto some no persist)", () => {
     expect(i).not.toHaveProperty("moduloId");
   });
 
+  it("submódulo guarda o paiId; pai inexistente ou ciclo sobe para a raiz (nada some)", () => {
+    const [p] = sanitizarProjetos([
+      {
+        id: "p",
+        modulos: [
+          { id: "login", nome: "Login" },
+          { id: "auth", nome: "Autenticação", paiId: "login" },
+          { id: "orfao", nome: "Órfão", paiId: "sumiu" },
+          { id: "proprio", nome: "Eu mesmo", paiId: "proprio" },
+          { id: "a", nome: "A", paiId: "b" },
+          { id: "b", nome: "B", paiId: "a" },
+        ],
+      },
+    ]);
+    const pai = Object.fromEntries(p.modulos.map((m) => [m.id, m.paiId]));
+    expect(pai).toEqual({
+      login: undefined,
+      auth: "login",
+      orfao: undefined,
+      proprio: undefined,
+      a: undefined,
+      b: "a",
+    });
+    expect(p.modulos).toHaveLength(6);
+  });
+
   it("projetos contam para o pareceVazio (não deixam gravar estado vazio por cima)", () => {
     const vazio = sanitizarDados(null);
     expect(pareceVazio(vazio)).toBe(true);
@@ -131,6 +160,8 @@ describe("formulários", () => {
     expect(erroDoModulo("login", modulos)).toMatch(/Já existe/);
     expect(erroDoModulo("Login", modulos, "login")).toBeNull(); // renomear para o mesmo
     expect(erroDoModulo("Perfil", modulos)).toBeNull();
+    // Só compara com os irmãos: "Login" pode existir dentro de outra pasta.
+    expect(erroDoModulo("Login", [])).toBeNull();
   });
 });
 
@@ -145,27 +176,129 @@ describe("ordem das ideias", () => {
   ]);
 
   it("pendentes por urgência decrescente; empate: a mais antiga primeiro", () => {
-    const { pendentes } = ideiasDoFiltro(projeto(d));
-    expect(pendentes.map((i) => i.id)).toEqual(["alta-velha", "alta-nova", "media", "baixa"]);
+    const { pendentes } = ideiasDaPasta(projeto(d), "login");
+    expect(pendentes.map((i) => i.id)).toEqual(["alta-velha", "alta-nova"]);
     expect(compararIdeias({ urgencia: 3 }, { urgencia: 1 })).toBeLessThan(0);
   });
 
   it("concluídas à parte, a mais recente primeiro", () => {
-    expect(ideiasDoFiltro(projeto(d)).concluidas.map((i) => i.id)).toEqual(["feita-depois", "feita-antes"]);
+    const d2 = comProjeto([
+      ideia({ id: "antes", feito: true, concluidoEm: 10 }),
+      ideia({ id: "depois", feito: true, concluidoEm: 20 }),
+    ]);
+    expect(ideiasDaPasta(projeto(d2)).concluidas.map((i) => i.id)).toEqual(["depois", "antes"]);
   });
 
-  it("escolher um módulo mostra só as ideias dele", () => {
-    const { pendentes, concluidas } = ideiasDoFiltro(projeto(d), "login");
+  it("cada pasta mostra só as ideias que estão direto nela (raiz = sem módulo)", () => {
+    expect(ideiasDaPasta(projeto(d)).pendentes.map((i) => i.id)).toEqual(["baixa"]);
+    expect(ideiasDaPasta(projeto(d)).concluidas.map((i) => i.id)).toEqual(["feita-depois"]);
+    const { pendentes, concluidas } = ideiasDaPasta(projeto(d), "login");
     expect(pendentes.map((i) => i.id)).toEqual(["alta-velha", "alta-nova"]);
     expect(concluidas.map((i) => i.id)).toEqual(["feita-antes"]);
   });
+});
 
-  it("contagem de pendentes (todas e por módulo) e texto", () => {
-    expect(contarIdeias(projeto(d))).toBe(4);
-    expect(contarIdeias(projeto(d), "pag")).toBe(1);
-    expect(textoQuantasIdeias(0)).toBe("nenhuma ideia pendente");
-    expect(textoQuantasIdeias(1)).toBe("1 ideia");
-    expect(textoQuantasIdeias(3)).toBe("3 ideias");
+describe("pastas (módulos dentro de módulos)", () => {
+  // App › Login (Autenticação › OAuth) · Pagamento
+  const d = sanitizarDados(
+    appData({
+      projetos: [
+        {
+          id: "p",
+          titulo: "App",
+          modulos: [
+            { id: "login", nome: "Login" },
+            { id: "pag", nome: "Pagamento" },
+            { id: "auth", nome: "Autenticação", paiId: "login" },
+            { id: "oauth", nome: "OAuth", paiId: "auth" },
+          ],
+          ideias: [
+            ideia({ id: "r", feito: true }),
+            ideia({ id: "l1", moduloId: "login", feito: true }),
+            ideia({ id: "l2", moduloId: "login" }),
+            ideia({ id: "a1", moduloId: "auth", feito: true }),
+            ideia({ id: "a2", moduloId: "auth" }),
+            ideia({ id: "o1", moduloId: "oauth", feito: true }),
+            ideia({ id: "g1", moduloId: "pag" }),
+          ],
+        },
+      ],
+    }),
+  );
+  const p = projeto(d);
+
+  it("submódulos de cada pasta, na ordem de criação", () => {
+    expect(submodulos(p).map((m) => m.id)).toEqual(["login", "pag"]);
+    expect(submodulos(p, "login").map((m) => m.id)).toEqual(["auth"]);
+    expect(submodulos(p, "oauth")).toEqual([]);
+  });
+
+  it("a pasta de cima soma tudo que está abaixo dela; o projeto soma tudo", () => {
+    expect(progressoDaPasta(p, "oauth")).toEqual({ concluidas: 1, total: 1 });
+    expect(progressoDaPasta(p, "auth")).toEqual({ concluidas: 2, total: 3 });
+    expect(progressoDaPasta(p, "login")).toEqual({ concluidas: 3, total: 5 });
+    expect(progressoDaPasta(p, "pag")).toEqual({ concluidas: 0, total: 1 });
+    expect(progressoDaPasta(p)).toEqual({ concluidas: 4, total: 7 });
+    expect(porcentagem({ concluidas: 31, total: 35 })).toBe(89);
+    expect(porcentagem({ concluidas: 0, total: 0 })).toBe(0);
+  });
+
+  it("trilha da raiz até a pasta e opções do seletor em ordem de árvore", () => {
+    expect(caminhoDaPasta(p, "oauth").map((m) => m.nome)).toEqual(["Login", "Autenticação", "OAuth"]);
+    expect(caminhoDaPasta(p, null)).toEqual([]);
+    expect(caminhoDaPasta(p, "sumiu")).toEqual([]);
+    expect(opcoesDePasta(p).map((o) => o.rotulo)).toEqual([
+      "Login",
+      "Login › Autenticação",
+      "Login › Autenticação › OAuth",
+      "Pagamento",
+    ]);
+  });
+
+  it("módulo novo nasce dentro da pasta aberta; renomear não muda de pasta", () => {
+    let d2 = salvarModulo(d, "p", { id: "senha", nome: "Senha", paiId: "auth" });
+    expect(submodulos(projeto(d2), "auth").map((m) => m.id)).toEqual(["oauth", "senha"]);
+    d2 = salvarModulo(d2, "p", { id: "senha", nome: "Recuperar senha", paiId: undefined });
+    expect(projeto(d2).modulos.find((m) => m.id === "senha")).toEqual({
+      id: "senha",
+      nome: "Recuperar senha",
+      paiId: "auth",
+    });
+    // Pasta de cima que sumiu (outro aparelho): nasce na raiz.
+    d2 = salvarModulo(d2, "p", { id: "x", nome: "X", paiId: "sumiu" });
+    expect(projeto(d2).modulos.at(-1).paiId).toBeUndefined();
+  });
+
+  it("excluir pasta sobe ideias e submódulos um nível; desfazer devolve tudo", () => {
+    const { dados, removido } = excluirModulo(d, "p", "auth");
+    const q = projeto(dados);
+    expect(q.modulos.map((m) => m.id)).toEqual(["login", "pag", "oauth"]);
+    expect(q.modulos.find((m) => m.id === "oauth").paiId).toBe("login");
+    expect(q.ideias.filter((i) => i.moduloId === "login").map((i) => i.id)).toEqual(["l1", "l2", "a1", "a2"]);
+    expect(progressoDaPasta(q, "login")).toEqual(progressoDaPasta(p, "login")); // nada sumiu
+    expect(removido).toMatchObject({ ideias: ["a1", "a2"], filhos: ["oauth"] });
+
+    // Nesse meio-tempo a "a2" foi para Pagamento: continua lá.
+    const mexido = salvarIdeia(dados, "p", { ...q.ideias.find((i) => i.id === "a2"), moduloId: "pag" }, AGORA);
+    const volta = projeto(devolverModulo(mexido, "p", removido));
+    expect(volta.modulos.map((m) => [m.id, m.paiId])).toEqual([
+      ["login", undefined],
+      ["pag", undefined],
+      ["auth", "login"],
+      ["oauth", "auth"],
+    ]);
+    expect(volta.ideias.find((i) => i.id === "a1").moduloId).toBe("auth");
+    expect(volta.ideias.find((i) => i.id === "a2").moduloId).toBe("pag");
+    expect(volta.ideias.find((i) => i.id === "l1").moduloId).toBe("login");
+  });
+
+  it("desfazer depois que a pasta de cima também foi excluída: volta na raiz, sem perder nada", () => {
+    const passo1 = excluirModulo(d, "p", "auth");
+    const passo2 = excluirModulo(passo1.dados, "p", "login");
+    const volta = projeto(devolverModulo(passo2.dados, "p", passo1.removido));
+    expect(volta.modulos.find((m) => m.id === "auth").paiId).toBeUndefined();
+    expect(volta.modulos).toHaveLength(3);
+    expect(volta.ideias).toHaveLength(7);
   });
 });
 
@@ -238,7 +371,7 @@ describe("edição", () => {
     expect(excluirIdeia(d, "p", "nao-existe").removido).toBeNull();
   });
 
-  it("excluir módulo deixa as ideias sem módulo; desfazer devolve o módulo e as ideias", () => {
+  it("excluir módulo da raiz deixa as ideias direto no projeto; desfazer devolve o módulo e as ideias", () => {
     const d = comProjeto([
       ideia({ id: "a", moduloId: "login" }),
       ideia({ id: "b", moduloId: "pag" }),

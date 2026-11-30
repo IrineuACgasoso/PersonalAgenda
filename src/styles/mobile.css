@@ -483,24 +483,27 @@
     max-width: none;
   }
 
-  /* Projetos: módulos numa faixa que rola de lado (podem ser muitos);
-     "+ Adicionar ideia" encolhe para caber ao lado do módulo aberto. */
-  .tp-modulos {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    width: 100%;
+  /* Projetos: a trilha da pasta ganha a linha inteira; "+ Módulo" vira só o
+     ícone e "+ Adicionar ideia" encolhe para caber à direita. */
+  .tp-barra {
+    flex-wrap: wrap;
     margin: 12px 0 10px;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
-  .tp-modulos > * {
-    flex-shrink: 0;
+  .tp-trilha {
+    flex-basis: 100%;
   }
 
-  .tp-modulos .tela-cadeira-aba {
-    padding: 7px 12px;
-    white-space: nowrap;
+  .tp-novo-modulo {
+    padding: 8px 10px;
+  }
+
+  .tp-novo-modulo-texto {
+    display: none;
+  }
+
+  .tp-progresso-barra {
+    width: 44px;
   }
 
   .tp-barra .btn-primario {

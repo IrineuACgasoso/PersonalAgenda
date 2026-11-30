@@ -1,13 +1,16 @@
 // src/utils/projetos.js
 //
 // PURO. Projetos pessoais/da faculdade (VisaoProjetos, TelaProjeto): um
-// repositório de ideias. Cada projeto guarda os próprios módulos e ideias
-// (listas internas), então editar/excluir é sempre um único `.map()` no
-// projeto pelo id — nunca "remover + adicionar".
+// repositório de ideias organizado como PASTAS. O projeto é a raiz; módulos
+// são pastas (podem ter submódulos: Login › Autenticação) e as ideias são os
+// "arquivos" de uma pasta. Cada projeto guarda os próprios módulos e ideias
+// em listas planas (a árvore sai do `paiId`), então editar/excluir é sempre
+// um único `.map()` no projeto pelo id — nunca "remover + adicionar".
 //
 //   projetos[] { id, titulo, cor, link?, criadoEm, modulos[], ideias[] }
-//     modulos[] { id, nome }
+//     modulos[] { id, nome, paiId? }   ← sem paiId = direto no projeto
 //     ideias[]  { id, titulo, descricao?, urgencia 1|2|3, moduloId?, feito, concluidoEm?, criadoEm }
+//                                      ← sem moduloId = direto no projeto
 //
 // Opcional no doc (fora das Rules, sem migração): ausente ⇒ [].
 // ATENÇÃO: campo novo em projeto/módulo/ideia ⇒ registrar na sanitização abaixo.
@@ -41,13 +44,34 @@ function sanitizarIdeia(i, idsModulos) {
   };
 }
 
+/**
+ * `paiId` só sobrevive se aponta para outro módulo que existe e não fecha um
+ * ciclo (A dentro de B dentro de A): o ciclo é quebrado no primeiro módulo da
+ * lista que cai nele, que vai para a raiz. Nada some, só sobe de nível.
+ */
+function sanitizarModulos(lista) {
+  const modulos = listaDeObjetos(lista).filter((m) => m.id);
+  const ids = new Set(modulos.map((m) => m.id));
+  const valido = (m) => typeof m.paiId === "string" && m.paiId !== m.id && ids.has(m.paiId);
+  const pai = new Map(modulos.map((m) => [m.id, valido(m) ? m.paiId : undefined]));
+  for (const m of modulos) {
+    const vistos = new Set([m.id]);
+    for (let atual = pai.get(m.id); atual; atual = pai.get(atual)) {
+      if (vistos.has(atual)) {
+        pai.set(m.id, undefined);
+        break;
+      }
+      vistos.add(atual);
+    }
+  }
+  return modulos.map((m) => ({ ...m, nome: texto(m.nome), paiId: pai.get(m.id) }));
+}
+
 export function sanitizarProjetos(valor) {
   return listaDeObjetos(valor)
     .filter((p) => p.id)
     .map((p) => {
-      const modulos = listaDeObjetos(p.modulos)
-        .filter((m) => m.id)
-        .map((m) => ({ ...m, nome: texto(m.nome) }));
+      const modulos = sanitizarModulos(p.modulos);
       const ids = new Set(modulos.map((m) => m.id));
       return {
         ...p,
@@ -97,11 +121,71 @@ export function textoDoLink(link) {
 
 export const erroDaIdeia = ({ titulo }) => (String(titulo || "").trim() ? null : "Descreva a ideia.");
 
-export function erroDoModulo(nome, modulos, idAtual) {
+/** `irmaos` = módulos da mesma pasta (o mesmo nome pode existir em pastas diferentes). */
+export function erroDoModulo(nome, irmaos, idAtual) {
   const n = String(nome || "").trim();
   if (!n) return "Dê um nome ao módulo.";
-  const igual = (modulos || []).some((m) => m.id !== idAtual && m.nome.trim().toLowerCase() === n.toLowerCase());
-  return igual ? "Já existe um módulo com esse nome." : null;
+  const igual = (irmaos || []).some((m) => m.id !== idAtual && m.nome.trim().toLowerCase() === n.toLowerCase());
+  return igual ? "Já existe um módulo com esse nome aqui." : null;
+}
+
+/* ---------- árvore de pastas (pasta = id do módulo; null = raiz do projeto) ---------- */
+
+const pastaDe = (id) => id || null;
+
+/** Módulos que estão direto dentro da pasta, na ordem em que foram criados. */
+export const submodulos = (projeto, pastaId = null) =>
+  (projeto?.modulos || []).filter((m) => pastaDe(m.paiId) === pastaDe(pastaId));
+
+/** A pasta e tudo que está abaixo dela (ids de módulos). */
+function pastasAbaixo(projeto, pastaId) {
+  const dentro = new Set([pastaId]);
+  // Repete até parar de crescer: não depende da ordem da lista e não trava em ciclo.
+  for (let cresceu = true; cresceu;) {
+    cresceu = false;
+    for (const m of projeto?.modulos || []) {
+      if (m.paiId && dentro.has(m.paiId) && !dentro.has(m.id)) {
+        dentro.add(m.id);
+        cresceu = true;
+      }
+    }
+  }
+  return dentro;
+}
+
+/**
+ * Progresso da pasta: conta as ideias dela E de todos os submódulos (a pasta
+ * de cima sempre soma as de baixo). `null` = o projeto inteiro.
+ */
+export function progressoDaPasta(projeto, pastaId = null) {
+  const dentro = pastaId === null ? null : pastasAbaixo(projeto, pastaId);
+  const ideias = (projeto?.ideias || []).filter((i) => !dentro || dentro.has(i.moduloId));
+  return { concluidas: ideias.filter((i) => i.feito).length, total: ideias.length };
+}
+
+/** 0–100 para a barrinha (pasta vazia = 0). */
+export const porcentagem = ({ concluidas, total }) => (total ? Math.round((concluidas / total) * 100) : 0);
+
+/** Da raiz até a pasta: [Login, Autenticação]. Pasta que sumiu ⇒ []. */
+export function caminhoDaPasta(projeto, pastaId) {
+  const porId = new Map((projeto?.modulos || []).map((m) => [m.id, m]));
+  const caminho = [];
+  for (let m = porId.get(pastaId); m && !caminho.includes(m); m = porId.get(m.paiId)) caminho.unshift(m);
+  return caminho;
+}
+
+/** Opções do seletor de pasta da ideia, em ordem de árvore: "Login › Autenticação". */
+export function opcoesDePasta(projeto) {
+  const opcoes = [];
+  const visitar = (pastaId, prefixo) => {
+    for (const m of submodulos(projeto, pastaId)) {
+      const rotulo = prefixo ? `${prefixo} › ${m.nome}` : m.nome;
+      opcoes.push({ id: m.id, rotulo });
+      visitar(m.id, rotulo);
+    }
+  };
+  visitar(null, "");
+  return opcoes;
 }
 
 /* ---------- lista e ordem das ideias ---------- */
@@ -112,21 +196,17 @@ export function compararIdeias(a, b) {
 }
 
 /**
- * Ideias do filtro (`null` = todas; senão o id do módulo), separadas em
- * pendentes (urgência ↓) e concluídas (mais recente primeiro).
+ * Ideias que estão DIRETO na pasta (`null` = raiz do projeto; as dos
+ * submódulos ficam dentro deles), separadas em pendentes (urgência ↓) e
+ * concluídas (mais recente primeiro).
  */
-export function ideiasDoFiltro(projeto, moduloId = null) {
-  const ideias = (projeto?.ideias || []).filter((i) => moduloId === null || i.moduloId === moduloId);
+export function ideiasDaPasta(projeto, pastaId = null) {
+  const ideias = (projeto?.ideias || []).filter((i) => pastaDe(i.moduloId) === pastaDe(pastaId));
   return {
     pendentes: ideias.filter((i) => !i.feito).sort(compararIdeias),
     concluidas: ideias.filter((i) => i.feito).sort((a, b) => (b.concluidoEm || 0) - (a.concluidoEm || 0)),
   };
 }
-
-export const contarIdeias = (projeto, moduloId) =>
-  (projeto?.ideias || []).filter((i) => !i.feito && (moduloId === undefined || i.moduloId === moduloId)).length;
-
-export const textoQuantasIdeias = (n) => (n === 0 ? "nenhuma ideia pendente" : n === 1 ? "1 ideia" : `${n} ideias`);
 
 /* ---------- edição (updaters do persist: recebem e devolvem o AppData) ---------- */
 
@@ -206,44 +286,64 @@ export function devolverIdeia(dados, idProjeto, { item, indice }) {
   });
 }
 
-export function salvarModulo(dados, idProjeto, { id, nome }) {
+/**
+ * Cria (dentro de `paiId`; vazio = direto no projeto) ou renomeia. Renomear
+ * não muda o módulo de pasta. Pasta de cima que sumiu ⇒ nasce na raiz.
+ */
+export function salvarModulo(dados, idProjeto, { id, nome, paiId }) {
   return comProjeto(dados, idProjeto, (p) => {
     const n = String(nome).trim();
-    if (!p.modulos.some((m) => m.id === id)) return { ...p, modulos: [...p.modulos, { id, nome: n }] };
+    if (!p.modulos.some((m) => m.id === id)) {
+      const pai = p.modulos.some((m) => m.id === paiId) ? paiId : undefined;
+      return { ...p, modulos: [...p.modulos, { id, nome: n, paiId: pai }] };
+    }
     return { ...p, modulos: p.modulos.map((m) => (m.id === id ? { ...m, nome: n } : m)) };
   });
 }
 
 /**
- * Exclui o módulo; as ideias dele NÃO são apagadas: ficam sem módulo.
- * `removido` guarda quem era do módulo para o "Desfazer" devolver tudo.
+ * Exclui o módulo; o que estava dentro dele (ideias E submódulos) NÃO é
+ * apagado: sobe para a pasta de cima. `removido` guarda quem era dele para o
+ * "Desfazer" devolver tudo.
  */
 export function excluirModulo(dados, idProjeto, idModulo) {
   const projeto = (dados.projetos || []).find((p) => p.id === idProjeto);
   const indice = projeto ? projeto.modulos.findIndex((m) => m.id === idModulo) : -1;
   if (indice === -1) return { dados, removido: null };
+  const modulo = projeto.modulos[indice];
   const ideias = projeto.ideias.filter((i) => i.moduloId === idModulo).map((i) => i.id);
+  const filhos = projeto.modulos.filter((m) => m.paiId === idModulo).map((m) => m.id);
   return {
-    removido: { modulo: projeto.modulos[indice], indice, ideias },
+    removido: { modulo, indice, ideias, filhos },
     dados: comProjeto(dados, idProjeto, (p) => ({
       ...p,
-      modulos: p.modulos.filter((m) => m.id !== idModulo),
-      ideias: p.ideias.map((i) => (i.moduloId === idModulo ? { ...i, moduloId: undefined } : i)),
+      modulos: p.modulos
+        .filter((m) => m.id !== idModulo)
+        .map((m) => (m.paiId === idModulo ? { ...m, paiId: modulo.paiId } : m)),
+      ideias: p.ideias.map((i) => (i.moduloId === idModulo ? { ...i, moduloId: modulo.paiId } : i)),
     })),
   };
 }
 
-export function devolverModulo(dados, idProjeto, { modulo, indice, ideias }) {
+export function devolverModulo(dados, idProjeto, { modulo, indice, ideias, filhos = [] }) {
   return comProjeto(dados, idProjeto, (p) => {
     if (p.modulos.some((m) => m.id === modulo.id)) return p;
-    const modulos = [...p.modulos];
-    modulos.splice(Math.min(indice, modulos.length), 0, modulo);
-    const eram = new Set(ideias);
-    // Só as que continuam sem módulo voltam (se foram movidas depois, ficam onde estão).
+    // A pasta de cima pode ter sido excluída nesse meio-tempo: volta na raiz.
+    const paiId = p.modulos.some((m) => m.id === modulo.paiId) ? modulo.paiId : undefined;
+    // Só volta quem continua onde a exclusão deixou (se foi movido depois, fica onde está).
+    const ondeFicou = pastaDe(modulo.paiId);
+    const eramIdeias = new Set(ideias);
+    const eramFilhos = new Set(filhos);
+    const modulos = p.modulos.map((m) =>
+      eramFilhos.has(m.id) && pastaDe(m.paiId) === ondeFicou ? { ...m, paiId: modulo.id } : m,
+    );
+    modulos.splice(Math.min(indice, modulos.length), 0, { ...modulo, paiId });
     return {
       ...p,
       modulos,
-      ideias: p.ideias.map((i) => (eram.has(i.id) && !i.moduloId ? { ...i, moduloId: modulo.id } : i)),
+      ideias: p.ideias.map((i) =>
+        eramIdeias.has(i.id) && pastaDe(i.moduloId) === ondeFicou ? { ...i, moduloId: modulo.id } : i,
+      ),
     };
   });
 }

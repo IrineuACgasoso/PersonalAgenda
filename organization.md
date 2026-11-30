@@ -79,8 +79,8 @@
 | Currículo: puxar dos certificados | `curriculo/EscolherCertificado.jsx` (copia só o título; nunca o link do Storage) |
 | Currículo: aparência da página (margens, tamanhos, quebras) | `src/utils/curriculoLayout.js` (PURO): `montarPaginas` → serve à prévia E ao PDF; larguras em `fontesPdf.js`; arquivo em `pdfDeTexto` (`pdf.js`) |
 | Currículo: dicas/avisos da revisão | `src/utils/curriculoRevisao.js` (PURO): `revisarCurriculo` |
-| Projetos: lista, tela do projeto (módulos, ideias por urgência), formulários | `components/VisaoProjetos.jsx` + `components/projetos/` (`TelaProjeto` na casca da tela da cadeira, `FormularioProjeto`, `FormularioIdeia`, `FormularioModulo`, todos em portal); ações no `App.jsx` ("ações projetos", tela aberta por `projetoVistoId`); CSS `projetos.css` (prefixo `tp-`) |
-| Projetos: regras (sanitização, ordem por urgência, módulos, Desfazer, backup) | `src/utils/projetos.js` (PURO): `ideiasDoFiltro`/`compararIdeias`, `salvarIdeia`, `alternarIdeia`, `excluirModulo` (ideias ficam sem módulo)/`devolverModulo`, `projetosDoBackup` |
+| Projetos: lista, tela do projeto (pastas = módulos aninhados, ideias por urgência), formulários | `components/VisaoProjetos.jsx` + `components/projetos/` (`TelaProjeto` = explorador de pastas na casca da tela da cadeira, `Progresso` (x/y + barrinha), `FormularioProjeto`, `FormularioIdeia`, `FormularioModulo`, todos em portal); ações no `App.jsx` ("ações projetos", tela aberta por `projetoVistoId`); CSS `projetos.css` (prefixo `tp-`) |
+| Projetos: regras (sanitização, árvore de pastas, progresso, ordem por urgência, Desfazer, backup) | `src/utils/projetos.js` (PURO): `submodulos`, `progressoDaPasta` (soma tudo abaixo), `caminhoDaPasta`, `opcoesDePasta`, `ideiasDaPasta`/`compararIdeias`, `salvarIdeia`, `alternarIdeia`, `salvarModulo` (nasce na pasta aberta), `excluirModulo` (conteúdo sobe um nível)/`devolverModulo`, `projetosDoBackup` |
 | Coloração leve das linhas (compromissos, afazeres, certificados, lista do dia) | `.item-lista` em `listas.css` e `.detalhe-dia .data-item` em `calendario.css` (`--cor-item`); cards: `.card-cadeira::before` em `cadeiras.css` |
 | Lembretes: UI | `ui/ModalLembretes.jsx` (Sidebar → Ajustes → Lembretes), `ui/SeletorLembretes.jsx` (form do compromisso, com `personalizavel`), `ui/AdicionarLembrete.jsx` ("+ Adicionar" valor | h/dia/semana: compromisso e data importante); CSS `lembretes.css` |
 | Push / clique na notificação / cache offline | `src/sw.js` (service worker próprio, `injectManifest` no `vite.config.js`) |
@@ -115,8 +115,8 @@ curriculo            { dados { nome, cargo, local, telefone, email, linkedin, gi
                        secoes { [idModulo]: item[] }, ordem: idModulo[], modulosLivres: [{ id, titulo, tituloEn }] }
                        ← opcional no doc (fora das Rules); item = { id, oculto?: true, en?: { campo: tradução }, campos string }
                        módulos: formacao, experiencia, projetos, habilidades, atividades, certificacoes, premios, idiomas (meses "YYYY-MM"; `pontos` = um por linha)
-projetos[]           { id, titulo, cor, link? (https), criadoEm, modulos[] { id, nome },
-                       ideias[] { id, titulo, descricao?, urgencia 1|2|3, moduloId?, feito, concluidoEm?, criadoEm } }
+projetos[]           { id, titulo, cor, link? (https), criadoEm, modulos[] { id, nome, paiId? (submódulo; sem = raiz) },
+                       ideias[] { id, titulo, descricao?, urgencia 1|2|3, moduloId? (pasta; sem = raiz), feito, concluidoEm?, criadoEm } }
                        ← lista exigida nas Rules (como certificados); sem migração (ausente = [])
 ```
 Fora do AppData (subcoleções de `users/{uid}`, não passam pelo `persist()`): `backups/{ts}` (snapshots, #8),
@@ -296,7 +296,8 @@ UFPE/
     │   ├── fontesPdf.js          PURO: larguraDoTexto (Helvetica), textoParaPdf (Windows-1252 + perdidos), codigoNaFonte
     │   ├── curriculo.js          PURO: MODULOS/CAMPOS_DADOS, sanitizarCurriculo, curriculoVazio, curriculoDoBackup, edição (salvarItem, excluirItem,
     │   │                         moverItem, moverModulo, alternarOculto…), erroDoRascunho, documentoDoCurriculo, nomeDoArquivo
-    │   ├── projetos.js           PURO: sanitizarProjetos, erroDoProjeto/erroDaIdeia/erroDoModulo, ideiasDoFiltro, salvar/excluir/devolver
+    │   ├── projetos.js           PURO: sanitizarProjetos (paiId sem ciclo), erroDoProjeto/erroDaIdeia/erroDoModulo (irmãos), árvore
+    │   │                         (submodulos, progressoDaPasta, caminhoDaPasta, opcoesDePasta), ideiasDaPasta, salvar/excluir/devolver
     │   │                         (projeto, ideia, módulo), alternarIdeia, projetosDoBackup, corDoProjeto
     │   ├── curriculoIdiomas.js   PURO: IDIOMAS, TEXTOS (pt/en), nivelEmIngles, linguaEmIngles
     │   ├── curriculoLayout.js    PURO: montarPaginas (cabe em 1 página encolhendo a letra; não separa título do conteúdo), quebrarLinhas
@@ -340,8 +341,8 @@ UFPE/
     │   ├── VisaoCertificados.jsx Busca + filtro de tags + "+", linhas coloridas que abrem o arquivo (link)
     │   ├── certificados/         FormularioCertificado (modal criar/editar, envio com progresso) · OpcoesCertificado (modal Abrir/Baixar) · FiltroTags (popover) · SeletorTags (dropdown)
     │   ├── VisaoCurriculo.jsx    Gerador de currículo: revisão, módulos e prévia lado a lado (celular: Editar | Prévia), "Baixar PDF"
-    │   ├── VisaoProjetos.jsx     Lista de projetos (só o nome, na cor; lápis/lixeira) + "Novo projeto"
-    │   ├── projetos/             TelaProjeto (módulos como abas, "+ Adicionar ideia", Concluídas recolhida) · FormularioProjeto · FormularioIdeia · FormularioModulo
+    │   ├── VisaoProjetos.jsx     Lista de projetos (nome na cor + concluídas/total; lápis/lixeira) + "Novo projeto"
+    │   ├── projetos/             TelaProjeto (pastas: trilha, submódulos com x/y, ideias da pasta, "+ Módulo"/"+ Adicionar ideia" na pasta aberta) · Progresso · FormularioProjeto · FormularioIdeia · FormularioModulo
     │   ├── curriculo/            ModuloCurriculo (lista + olho/↑↓) · FormularioCurriculo (modal por campos, rascunho, tradução) · EscolherCertificado (modal) · PreviaCurriculo (SVG)
     │   ├── VisaoAgenda.jsx       Filtros cadeiras/rotinas, grade semanal posicionada por %, lista de próximas datas
     │   ├── PainelCadeira.jsx     Drawer: nome (salva no blur), cor, vigência De/Até (grava a cada data válida, #19), resumo e seções recolhíveis Horários/Links/Datas (#21)

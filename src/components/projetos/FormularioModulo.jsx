@@ -1,27 +1,27 @@
 // src/components/projetos/FormularioModulo.jsx
-// Criar/renomear módulo de um projeto (ex.: "Login"). Nome repetido no mesmo
-// projeto é recusado. Portal: ver FormularioProjeto.
+// Criar/renomear módulo (pasta) de um projeto (ex.: "Login"). A TelaProjeto
+// decide onde ele nasce (pasta aberta). Nome repetido entre os módulos da mesma
+// pasta (`irmaos`) é recusado. Portal: ver FormularioProjeto.
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "../ui/Dialogos.jsx";
 import { uid as gerarId } from "../../utils/id";
 import { erroDoModulo } from "../../utils/projetos";
 
-export default function FormularioModulo({ modulo, modulos, onSalvar, onFechar }) {
+export default function FormularioModulo({ modulo, irmaos, onSalvar, onFechar }) {
   const [nome, setNome] = useState(modulo?.nome || "");
   const [erro, setErro] = useState(null);
 
   const salvar = (e) => {
     e.preventDefault();
-    const problema = erroDoModulo(nome, modulos, modulo?.id);
+    const problema = erroDoModulo(nome, irmaos, modulo?.id);
     if (problema) return setErro(problema);
-    const id = modulo?.id || gerarId();
-    const r = onSalvar({ id, nome });
-    if (r.ok) onFechar(id);
+    const r = onSalvar({ id: modulo?.id || gerarId(), nome });
+    if (r.ok) onFechar();
   };
 
   return createPortal(
-    <Modal titulo={modulo ? "Renomear módulo" : "Novo módulo"} rotuloId="form-modulo" onFechar={() => onFechar()}>
+    <Modal titulo={modulo ? "Renomear módulo" : "Novo módulo"} rotuloId="form-modulo" onFechar={onFechar}>
       <form className="form-projeto" onSubmit={salvar}>
         <input
           className="input"
@@ -38,7 +38,7 @@ export default function FormularioModulo({ modulo, modulos, onSalvar, onFechar }
           </span>
         )}
         <div className="modal-acoes">
-          <button type="button" className="btn-secundario" onClick={() => onFechar()}>
+          <button type="button" className="btn-secundario" onClick={onFechar}>
             Cancelar
           </button>
           <button className="btn-primario">Salvar</button>

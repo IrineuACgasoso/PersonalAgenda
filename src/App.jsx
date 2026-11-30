@@ -606,7 +606,7 @@ export default function App() {
 
   const salvarModuloProjeto = (idProjeto, modulo) => gravar((d) => pj.salvarModulo(d, idProjeto, modulo));
 
-  // As ideias do módulo ficam sem módulo (não somem): sem confirmação, com Desfazer.
+  // O que estava dentro (ideias e submódulos) sobe um nível, não some: sem confirmação, com Desfazer.
   const excluirModuloProjeto = (idProjeto, idModulo) => {
     let removido = null;
     const r = gravar((d) => {
@@ -615,8 +615,8 @@ export default function App() {
       return resultado.dados;
     });
     if (!gravouAlgo(r) || !removido) return;
-    const n = removido.ideias.length;
-    const extra = n === 0 ? "" : n === 1 ? " (a ideia ficou sem módulo)" : ` (${n} ideias ficaram sem módulo)`;
+    const tinhaAlgo = removido.ideias.length + removido.filhos.length > 0;
+    const extra = tinhaAlgo ? " (o que tinha dentro subiu um nível)" : "";
     avisarComDesfazer(`Módulo "${removido.modulo.nome}" excluído${extra}`, (d) =>
       pj.devolverModulo(d, idProjeto, removido),
     );
