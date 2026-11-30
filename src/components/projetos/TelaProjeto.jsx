@@ -43,10 +43,17 @@ import FormularioIdeia from "./FormularioIdeia.jsx";
 import FormularioModulo from "./FormularioModulo.jsx";
 import Progresso from "./Progresso.jsx";
 
+// Os detalhes ficam ocultos: o "…" depois do título avisa que existem e tocar
+// na ideia mostra/esconde. Sem detalhes, o título é só texto (nada a abrir).
+// Aberto/fechado é só da tela (não é dado do app, não persiste).
 function LinhaIdeia({ ideia, onAlternar, onEditar, onExcluir }) {
+  const [aberta, setAberta] = useState(false);
   const cor = URGENCIA_CORES[ideia.urgencia] || URGENCIA_CORES[1];
+  const temDetalhe = Boolean(ideia.descricao);
+  const idDetalhe = `ideia-detalhe-${ideia.id}`;
+  const classes = `item-lista ideia${ideia.feito ? " feito" : ""}${temDetalhe ? " tem-detalhe" : ""}`;
   return (
-    <div className={`item-lista ideia${ideia.feito ? " feito" : ""}`} style={{ "--cor-item": cor }}>
+    <div className={classes} style={{ "--cor-item": cor }}>
       <button
         className={`check-btn${ideia.feito ? " marcado" : ""}`}
         onClick={() => onAlternar(ideia.id)}
@@ -56,8 +63,31 @@ function LinhaIdeia({ ideia, onAlternar, onEditar, onExcluir }) {
         {ideia.feito && <Check size={13} />}
       </button>
       <div className="item-lista-texto">
-        <div className="item-lista-titulo">{ideia.titulo}</div>
-        {ideia.descricao && <p className="ideia-descricao">{ideia.descricao}</p>}
+        {temDetalhe ? (
+          // O ::after do botão cobre a linha inteira; check, lápis e lixeira ficam por cima.
+          <button
+            type="button"
+            className="item-lista-titulo ideia-abrir"
+            onClick={() => setAberta((v) => !v)}
+            aria-expanded={aberta}
+            aria-controls={idDetalhe}
+            title={aberta ? "Esconder detalhes" : "Ver detalhes"}
+          >
+            {ideia.titulo}
+            {!aberta && (
+              <span className="ideia-reticencias" aria-hidden="true">
+                ...
+              </span>
+            )}
+          </button>
+        ) : (
+          <div className="item-lista-titulo">{ideia.titulo}</div>
+        )}
+        {temDetalhe && aberta && (
+          <p className="ideia-descricao" id={idDetalhe}>
+            {ideia.descricao}
+          </p>
+        )}
       </div>
       <BarraUrgencia nivel={ideia.urgencia} />
       <button className="icon-btn-ghost" onClick={() => onEditar(ideia.id)} title="Editar ideia">

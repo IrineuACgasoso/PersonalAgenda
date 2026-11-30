@@ -342,7 +342,7 @@ UFPE/
     │   ├── certificados/         FormularioCertificado (modal criar/editar, envio com progresso) · OpcoesCertificado (modal Abrir/Baixar) · FiltroTags (popover) · SeletorTags (dropdown)
     │   ├── VisaoCurriculo.jsx    Gerador de currículo: revisão, módulos e prévia lado a lado (celular: Editar | Prévia), "Baixar PDF"
     │   ├── VisaoProjetos.jsx     Lista de projetos (nome na cor + concluídas/total; lápis/lixeira) + "Novo projeto"
-    │   ├── projetos/             TelaProjeto (pastas: trilha, submódulos com x/y, ideias da pasta, "+ Módulo"/"+ Adicionar ideia" na pasta aberta) · Progresso · FormularioProjeto · FormularioIdeia · FormularioModulo
+    │   ├── projetos/             TelaProjeto (pastas: trilha, submódulos com x/y, ideias da pasta com detalhes ocultos ("..." no título, tocar abre), "+ Módulo"/"+ Adicionar ideia" na pasta aberta) · Progresso · FormularioProjeto · FormularioIdeia · FormularioModulo
     │   ├── curriculo/            ModuloCurriculo (lista + olho/↑↓) · FormularioCurriculo (modal por campos, rascunho, tradução) · EscolherCertificado (modal) · PreviaCurriculo (SVG)
     │   ├── VisaoAgenda.jsx       Filtros cadeiras/rotinas, grade semanal posicionada por %, lista de próximas datas
     │   ├── PainelCadeira.jsx     Drawer: nome (salva no blur), cor, vigência De/Até (grava a cada data válida, #19), resumo e seções recolhíveis Horários/Links/Datas (#21)

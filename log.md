@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-11-29 (31) — Projetos: detalhes da ideia ocultos até tocar
+- **Pedido:** os detalhes de uma ideia ficam escondidos até ela ser clicada; ideia com detalhe mostra "..." ao lado do título.
+- **UI:** com detalhe, o título vira botão (o `::after` cobre a linha inteira, como na pasta); tocar mostra/esconde (`aria-expanded`). O "..." some enquanto está aberta. Check, lápis e lixeira ficam por cima e não abrem. Sem detalhe, nada muda. Aberto/fechado é só estado da tela (não persiste, sem mudança de dados).
+- **Código:** `LinhaIdeia` em `TelaProjeto.jsx`, `projetos.css` (`.ideia-abrir`, `.ideia-reticencias`).
+- **Verificado no navegador** (Chrome headless, build de produção, 1280/390px, 9 checagens): "..." só com detalhe, toque no meio da linha abre, toque fecha, detalhe com quebras de linha, botões por cima da camada, sem rolagem lateral, sem erro no console. `npm run check` ✅ (614 testes).
+- **➡ Próximo:** usuário testar no app. Segue aberto o #57.
+
 ## 2026-11-29 (30) — Projetos como pastas (módulos dentro de módulos, progresso x/y)
 - **Pedido (correção da sessão 29):** a tela do projeto é como um `todo.md`: módulos são **pastas** que podem ter submódulos (Login › Autenticação) e as ideias são os "arquivos". Tirar a faixa "Todas / + Módulo". Cada módulo mostra **concluídas/total** (inteiros) com barrinha proporcional, e a pasta de cima **soma tudo que está abaixo** (vale para o projeto inteiro). "Adicionar ideia" cria na pasta aberta.
 - **UI:** cabeçalho com o progresso do projeto; trilha `Projeto › Login › Autenticação` (← volta uma pasta, cada nome é clicável); pastas da pasta aberta (ícone, x/y + barra, verde quando completa, lápis renomeia, lixeira) e, abaixo, as ideias que estão direto nela (urgência ↓, Concluídas recolhida). "+ Módulo" (só ícone no celular) e "+ Adicionar ideia" criam **dentro da pasta aberta**; módulo novo não abre sozinho. A lista de Projetos também mostra x/y de cada projeto. No formulário da ideia, o seletor de módulo lista a árvore ("Login › Autenticação"; "Direto no projeto") e serve para mover a ideia.
