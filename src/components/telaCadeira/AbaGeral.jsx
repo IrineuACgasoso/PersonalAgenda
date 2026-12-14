@@ -3,65 +3,11 @@
 // cadeira, pequena e centralizada — é só para ver onde as aulas caem) e os
 // números: carga horária, faltas e média parcial.
 import { Award, Clock, UserX } from "lucide-react";
-import { DIAS, DIAS_FULL } from "../../constants.js";
-import { faixaDeHoras, percentualNaGrade } from "../../utils/agendaSemanal.js";
+import MiniAgenda from "../ui/MiniAgenda.jsx";
 import { aulasQueAindaPodeFaltar, resumoFaltas } from "../../utils/frequencia.js";
 import { formatarNota, situacaoDasNotas, textoNecessaria, MEDIA_APROVACAO } from "../../utils/notas.js";
 
 const numero = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ","));
-
-// Sábado/domingo só aparecem se tiverem aula (a grade fica mais larga por dia).
-function diasVisiveis(horarios) {
-  const usados = new Set(horarios.map((h) => h.dia));
-  return DIAS.map((_, i) => i).filter((i) => i < 5 || usados.has(i));
-}
-
-function MiniAgenda({ horarios, cor }) {
-  const validos = horarios.filter((h) => h && Number.isInteger(h.dia) && h.inicio && h.fim);
-  if (validos.length === 0) {
-    return <p className="tc-vazio">Sem horários cadastrados.</p>;
-  }
-  const faixa = faixaDeHoras(validos);
-  const horas = faixa.fim - faixa.inicio;
-  const dias = diasVisiveis(validos);
-  return (
-    <div className="tc-mini-agenda" style={{ "--dias": dias.length, "--horas": horas }} aria-label="Aulas na semana">
-      <div className="tc-mini-cabecalho">
-        <span />
-        {dias.map((d) => (
-          <span key={d}>{DIAS[d]}</span>
-        ))}
-      </div>
-      <div className="tc-mini-corpo">
-        <div className="tc-mini-horas">
-          {Array.from({ length: horas }, (_, i) => (
-            <span key={i}>{faixa.inicio + i}h</span>
-          ))}
-        </div>
-        {dias.map((d) => (
-          <div key={d} className="tc-mini-coluna">
-            {validos
-              .filter((h) => h.dia === d)
-              .map((h) => {
-                const topo = percentualNaGrade(h.inicio, faixa.inicio, faixa.fim);
-                const base = percentualNaGrade(h.fim, faixa.inicio, faixa.fim);
-                return (
-                  <div
-                    key={h.id || h.inicio}
-                    className="tc-mini-bloco"
-                    style={{ top: `${topo}%`, height: `${Math.max(base - topo, 5)}%`, borderColor: cor }}
-                    title={`${DIAS_FULL[d]} · ${h.inicio}–${h.fim}${h.local ? ` · ${h.local}` : ""}`}
-                  >
-                    <span>{h.inicio}</span>
-                  </div>
-                );
-              })}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function Cartao({ icone: Icone, rotulo, valor, tom = "", children }) {
   return (
@@ -111,7 +57,7 @@ export default function AbaGeral({ cadeira, eventosExcluidos, cor }) {
 
   return (
     <div className="tc-geral">
-      <MiniAgenda horarios={cadeira.horarios} cor={cor} />
+      <MiniAgenda blocos={cadeira.horarios.map((h) => ({ ...h, chave: h.id || `${h.dia}|${h.inicio}`, cor }))} />
 
       <div className="tc-cartoes">
         <Cartao

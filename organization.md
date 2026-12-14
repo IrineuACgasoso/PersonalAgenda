@@ -47,6 +47,9 @@
 | Faltas (#34): ✗ na lista do dia, contagem em horas × 25% da carga | puro em `src/utils/frequencia.js` (`marcarFalta`, `alternarConclusaoEvento`, `resumoFaltas`, `cargaHorariaEstimada`); `ev.falta` em `projetarAulas`/`eventoConcluido`/`subtituloEvento` (`projecao.js`); botão em `ui/ListaDoDia.jsx` (`onMarcarFalta`); ação `marcarFaltaAula` no `App`; campo "Carga horária" em `PainelCadeira.jsx`; chip em `ui/ResumoCadeira.jsx` |
 | Notas e média (#35) | puro em `src/utils/notas.js` (cálculo, situação UFPE, edição da árvore, sanitização); UI `abas/AbaNotas.jsx` (seção "Notas" do drawer) + `ui/CampoNumero.jsx`; criar nota a partir de uma data: `abrirAvaliacao` (`PainelCadeira.jsx`) + botão em `abas/AbaDatas.jsx`; CSS `.nota*`/`.notas-*` no fim de `painel.css`, `.resumo-chip` em `cadeiras.css` |
 | Grade semanal (faixa de horas = 1º início → último fim, dentro de 06h–23h) | `src/components/VisaoAgenda.jsx` + `src/styles/agenda.css`; faixa/posição em `src/utils/agendaSemanal.js` |
+| O que entra na Agenda da semana (todas as cadeiras + rotinas + compromissos DESTA semana, vigência, excluídas; compromisso sem fim = 1 h; não segue o período) | `blocosDaSemana` / `datasDaSemana` em `src/utils/agendaSemanal.js`; `App` monta a VisaoAgenda antes da trava de período |
+| Agenda do período (botão ao lado do nome do período, em Cadeiras): todas as cadeiras do período + legenda | `src/components/TelaAgendaPeriodo.jsx` (estado `agendaAberta` em `VisaoCadeiras`) + `ui/MiniAgenda.jsx`; CSS `.tela-agenda-periodo`/`.tc-legenda` (tela-cadeira.css), `.botao-agenda-periodo` (cadeiras.css) |
+| Mini agenda (tela da cadeira e agenda do período; cor por bloco, conflitos lado a lado) | `src/components/ui/MiniAgenda.jsx`; CSS `.tc-mini-*` em `tela-cadeira.css` |
 | Agenda **deitada** no celular em pé (girar o aparelho para ler) | `VisaoAgenda.jsx` (`useMediaQuery` → classe `.agenda-girada`, sem zoom) + `mobile.css` (caixa `container-type: size`, grade girada 90° com cqw/cqh) |
 | Zoom da Agenda (pinça, Ctrl+roda, − 100% +; só desktop/paisagem) | `src/hooks/useZoomAgenda.js` (listeners nativos não passivos, foco sob os dedos, salva em `ZOOM_AGENDA_KEY`) + puro em `src/utils/zoomAgenda.js`; CSS via `--agenda-zoom` |
 | Cores de texto e escala tipográfica (#24) | tokens em `src/styles/base.css` (`--texto`, `--texto-fraco`, `--texto-sutil`, `--fs-*`); teste de contraste em `integridade.test.js` |
@@ -185,7 +188,7 @@ UFPE/
 │       ├── desfazer.test.js       reinserirPorId / reinserirVarios / separarRemovidos (#18)
 │       ├── cadeiras.test.js       Resumo da cadeira (#21): próxima aula/avaliação, progresso da vigência, textos, datasImportantes (#46), motivoParaNaoExcluirPeriodo (#53)
 │       ├── zoomAgenda.test.js     #24: limites, pinça, passos de 25%, foco sob os dedos
-│       ├── agendaSemanal.test.js  faixaDeHoras (corte, mínimo de 8 h, limites, lixo) e percentualNaGrade
+│       ├── agendaSemanal.test.js  faixaDeHoras (corte, mínimo de 8 h, limites, lixo), percentualNaGrade, blocosDaSemana/datasDaSemana
 │       ├── frequencia.test.js     #34: falta/check, projeção com "Falta", horas × carga, níveis, estimativa
 │       ├── notas.test.js          #35: casos reais (Lógica com bônus, unidades 60/30/10), necessária, situação UFPE, árvore
 │       ├── conflitos.test.js      #32: sobreposição, vigência, próprio horário/mesmo dono, aviso, colunas da Agenda
@@ -217,7 +220,7 @@ UFPE/
     │                    mover instância, excluir instância, limpar concluídos, export/import/restore,
     │                    gravar() (persist + aviso de recusa, #44), excluir com Desfazer (#18), entrar() (aviso de login),
     │                    roteamento por `aba` ("hoje" = inicial | "visaogeral" | "afazeres" | "compromissos" | "rotinas" | "cadeiras" | "agenda" | "certificados" | "curriculo" | "projetos");
-    │                    cadeiras/agenda exigem período ativo; rotinas/compromissos/afazeres não
+    │                    cadeiras exige período ativo; agenda/rotinas/compromissos/afazeres não
     ├── sw.js            Service worker (injectManifest): precache do app shell + fallback /index.html, `push` (mostra a
     │                    notificação a partir de `data` {titulo, corpo, tag, url}), `notificationclick` (foca/abre o app)
     ├── notificacoes.js  Lembretes (#23) no aparelho: estadoNotificacoes, ativar (permissão + getToken com o SW + setDoc em
@@ -258,7 +261,7 @@ UFPE/
     │   └── useListaInterna.js    adicionar/editar/remover (com Desfazer) nas listas internas de cadeira/rotina;
     │                             usa onAtualizar(fn) → lê o item mais recente
     ├── utils/
-    │   ├── agendaSemanal.js      PURO: faixaDeHoras(blocos) (mín. 8 h), percentualNaGrade
+    │   ├── agendaSemanal.js      PURO: faixaDeHoras(blocos) (mín. 8 h), percentualNaGrade, datasDaSemana, blocosDaSemana (o que entra na Agenda da semana)
     │   ├── frequencia.js         PURO (#34): partesDaChaveAula, marcarFalta, alternarConclusaoEvento, ehFalta, cargaHorariaEstimada, resumoFaltas, textoFaltas, textoDepoisDaFalta,
     │   │                         aulasQueAindaPodeFaltar (tela da cadeira)
     │   ├── notas.js              PURO (#35): sanitizarItensNota/sanitizarNota, mediaParcial, notasPendentes, notaNecessaria, situacaoDasNotas, resumoCurtoDasNotas,
@@ -290,8 +293,8 @@ UFPE/
     │   │                         textoRepeticao/textoFimRepeticao/descreverAfazer, secoesDosAfazeres
     │   ├── calendario.js         NOME_MESES, hexParaRgb, corVisivel (#55), getIntervaloMes, gerarCelulasMes, vigência da cadeira (#19): vigenciaDaCadeira,
     │   │                         cadeiraEstaAtivaNaData (aliases vigenciaDe/estaAtivoNaData p/ rotinas), textoVigencia, ehDataISO, dataCompleta, erroDeVigencia, vigenciaPadraoParaNovaCadeira
-    │   ├── rotinas.js            PURO (Fase 5): diasAtivosDaRotina, minutosPorSemana, textoDuracao, proximaOcorrenciaRotina (vigência), rotinaEncerrada,
-    │   │                         horariosNaSemana (agenda semanal, #56) — ui/ResumoRotina.jsx
+    │   ├── rotinas.js            PURO (Fase 5): diasAtivosDaRotina, minutosPorSemana, textoDuracao, proximaOcorrenciaRotina (vigência), rotinaEncerrada
+    │   │                         — ui/ResumoRotina.jsx (a semana da Agenda está em agendaSemanal.blocosDaSemana)
     │   ├── pdf.js                PURO: pdfDeJpeg (PDF de 1 página com um JPEG), tamanhoDaPagina, pdfDeTexto (páginas do currículo, links)
     │   ├── fontesPdf.js          PURO: larguraDoTexto (Helvetica), textoParaPdf (Windows-1252 + perdidos), codigoNaFonte
     │   ├── curriculo.js          PURO: MODULOS/CAMPOS_DADOS, sanitizarCurriculo, curriculoVazio, curriculoDoBackup, edição (salvarItem, excluirItem,
@@ -331,8 +334,9 @@ UFPE/
     │   │                         (mouse direto; toque com long-press 350ms; autoscroll; troca de mês sobre as setas)
     │   ├── VisaoAfazeres.jsx     FormularioAfazer (nome, dia/começa em, repetição, dias da semana, termina em, urgência, cor, frase-resumo)
     │   │                         + seções Atrasados/Hoje/Próximos/Sem data/Recorrentes/Concluídos (ItemAfazer)
-    │   ├── VisaoCadeiras.jsx     SeletorPeriodo no título, adicionar cadeira, grid de cards (contagem horários/links/datas + vigência);
+    │   ├── VisaoCadeiras.jsx     SeletorPeriodo no título + botão da agenda do período, adicionar cadeira, grid de cards (contagem horários/links/datas + vigência);
     │   │                         card abre a TelaCadeira, lápis abre o drawer, lixeira exclui
+    │   ├── TelaAgendaPeriodo.jsx Modal no modelo da TelaCadeira (cor de acento): MiniAgenda com todas as cadeiras do período + legenda (sem vigência)
     │   ├── TelaCadeira.jsx       Tela de visualização (modal grande centralizado, altura fixa, cor da cadeira): título, VigenciaCadeira, abas
     │   ├── telaCadeira/          AbaGeral (MiniAgenda + cartões carga/faltas/média) · AbaMateriais (Classroom + links, 2 colunas > 6)
     │   │                         · AbaDatasImportantes (sininho por data) · ModalLembretesData (portal) · AbaBoletim
@@ -344,7 +348,8 @@ UFPE/
     │   ├── VisaoProjetos.jsx     Lista de projetos (nome na cor + concluídas/total; lápis/lixeira) + "Novo projeto"
     │   ├── projetos/             TelaProjeto (pastas: trilha, submódulos com x/y, ideias da pasta com detalhes ocultos ("..." no título, tocar abre), "+ Módulo"/"+ Adicionar ideia" na pasta aberta) · Progresso · FormularioProjeto · FormularioIdeia · FormularioModulo
     │   ├── curriculo/            ModuloCurriculo (lista + olho/↑↓) · FormularioCurriculo (modal por campos, rascunho, tradução) · EscolherCertificado (modal) · PreviaCurriculo (SVG)
-    │   ├── VisaoAgenda.jsx       Filtros cadeiras/rotinas, grade semanal posicionada por %, lista de próximas datas
+    │   ├── VisaoAgenda.jsx       Filtros cadeiras/rotinas/compromissos, grade da semana atual (blocosDaSemana, todas as cadeiras), blocos no visual da mini agenda
+    │   │                         (preenchidos, nome centralizado; compromisso feito apagado, clique abre o dia no calendário), lista de próximas datas (todas as cadeiras)
     │   ├── PainelCadeira.jsx     Drawer: nome (salva no blur), cor, vigência De/Até (grava a cada data válida, #19), resumo e seções recolhíveis Horários/Links/Datas (#21)
     │   ├── PainelRotina.jsx      Drawer: nome, ResumoRotina, cor, vigência opcional (CampoVigencia), seção Horários (AbaHorarios)
     │   ├── abas/
@@ -371,6 +376,7 @@ UFPE/
     │       ├── ResumoCadeira.jsx   Caixas "Próx. aula"/"Próx. avaliações" (cor da cadeira; vazia = tracejada compacta; até 3 avaliações no card, 5 no drawer, + "+N") · barra da vigência + % (#21)
     │       ├── SeletorCor.jsx      Color picker nativo + campo hex; arrastar só muda a prévia, onChange no `change`/blur/400ms
     │       │                       (`adiarMs={0}` p/ estado local; drawers passam `key` = id do item)
+    │       ├── MiniAgenda.jsx      Mini agenda da semana (blocos com cor própria, sáb/dom só se usados, conflitos lado a lado) — AbaGeral e TelaAgendaPeriodo
     │       └── SeletorPeriodo.jsx  Título-dropdown: trocar/criar/renomear/excluir período
     └── styles/
         ├── app.css             Só @imports (ordem importa; mobile.css por último)

@@ -1,10 +1,11 @@
 // src/components/VisaoCadeiras.jsx
 import { useState, useRef } from "react";
-import { Plus, Trash2, Pencil, Clock, Link as LinkIcon, Calendar } from "lucide-react";
+import { Plus, Trash2, Pencil, Clock, Link as LinkIcon, Calendar, CalendarRange } from "lucide-react";
 import EstadoVazio from "./ui/EstadoVazio.jsx";
 import SeletorPeriodo from "./ui/SeletorPeriodo.jsx";
 import { useNavegacaoEnter } from "../hooks/useNavegacaoEnter.js";
 import ResumoCadeira from "./ui/ResumoCadeira.jsx";
+import TelaAgendaPeriodo from "./TelaAgendaPeriodo.jsx";
 import { propsDeBotao } from "../utils/acessibilidade.js";
 
 export default function VisaoCadeiras({
@@ -22,6 +23,7 @@ export default function VisaoCadeiras({
   onExcluirPeriodo,
 }) {
   const [novoNome, setNovoNome] = useState("");
+  const [agendaAberta, setAgendaAberta] = useState(false);
   const addRowRef = useRef(null);
   useNavegacaoEnter(addRowRef);
 
@@ -44,6 +46,16 @@ export default function VisaoCadeiras({
             onAtualizar={onAtualizarPeriodo}
             onExcluir={onExcluirPeriodo}
           />
+          {/* Agenda do período: todas as cadeiras dele numa mini agenda. */}
+          <button
+            type="button"
+            className="icon-btn-ghost botao-agenda-periodo"
+            onClick={() => setAgendaAberta(true)}
+            title="Agenda do período"
+            aria-label={`Agenda do período ${periodoAtivo?.nome || ""}`}
+          >
+            <CalendarRange size={18} />
+          </button>
           <span className="subtle" style={{ marginLeft: "auto" }}>
             {cadeiras.length} cadeira{cadeiras.length !== 1 ? "s" : ""}
           </span>
@@ -123,6 +135,10 @@ export default function VisaoCadeiras({
             </div>
           ))}
         </div>
+      )}
+
+      {agendaAberta && (
+        <TelaAgendaPeriodo periodo={periodoAtivo} cadeiras={cadeiras} onFechar={() => setAgendaAberta(false)} />
       )}
     </div>
   );

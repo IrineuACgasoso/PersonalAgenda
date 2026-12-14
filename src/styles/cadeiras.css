@@ -276,3 +276,17 @@
   border-color: rgba(248, 113, 113, 0.45);
   background: rgba(248, 113, 113, 0.08);
 }
+
+/* Botão da agenda do período, logo depois do nome do período. */
+.botao-agenda-periodo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--vidro-borda);
+}
+
+.botao-agenda-periodo:hover {
+  color: var(--texto);
+  border-color: rgba(99, 102, 241, 0.6);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.3);
+}

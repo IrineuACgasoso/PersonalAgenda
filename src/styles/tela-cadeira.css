@@ -198,10 +198,12 @@
   background-size: 100% calc(100% / var(--horas));
 }
 
+/* --cor-rgb vem de cada bloco (na agenda do período, uma cor por cadeira);
+   --col/--cols (distribuirEmColunas): horários que se cruzam ficam lado a lado. */
 .tc-mini-bloco {
   position: absolute;
-  left: 3px;
-  right: 3px;
+  left: calc(var(--col, 0) * 100% / var(--cols, 1) + 3px);
+  width: calc(100% / var(--cols, 1) - 6px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -217,6 +219,54 @@
   font-weight: 600;
   color: #fff;
   padding-top: 2px;
+}
+
+/* ---------------- Agenda do período (TelaAgendaPeriodo) ----------------
+   Mesma caixa da tela da cadeira, na cor de acento do app; só a altura
+   acompanha o conteúdo (não há abas). Mini agenda um pouco mais larga: são
+   várias cadeiras por dia. */
+.tela-agenda-periodo {
+  height: auto;
+  max-height: calc(100dvh - 40px);
+  width: min(720px, 100%);
+}
+
+.tela-agenda-periodo .tela-cadeira-conteudo {
+  padding: 8px 0 4px;
+}
+
+.tela-agenda-periodo .tc-mini-agenda {
+  width: min(560px, 100%);
+}
+
+/* Legenda: nome de cada cadeira com a cor dela. */
+.tc-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tc-legenda li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-sutil);
+  color: var(--texto-fraco);
+}
+
+.tc-legenda-cor {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--cor-item);
+  background: color-mix(in srgb, var(--cor-item) 45%, transparent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--cor-item) 40%, transparent);
 }
 
 .tc-cartoes {

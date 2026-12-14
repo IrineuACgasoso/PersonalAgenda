@@ -79,11 +79,32 @@
      dividem a largura do dia em vez de um cobrir o outro. */
   left: calc(var(--col, 0) * 100% / var(--cols, 1) + 2px);
   width: calc(100% / var(--cols, 1) - 4px);
+  /* Mesmo visual da mini agenda da cadeira (.tc-mini-bloco): preenchido na
+     cor (--cor-rgb e border-color vêm inline), contorno e brilho, texto
+     branco centralizado nos dois sentidos — no celular a grade é girada
+     inteira, então o centro continua sendo o centro. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   border-radius: 6px;
+  border: 1px solid;
   padding: 3px 6px;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  background: rgba(var(--cor-rgb), 0.45);
+  box-shadow: 0 0 8px rgba(var(--cor-rgb), 0.3);
+  transition: box-shadow 0.15s;
+}
+
+.agenda-bloco:hover {
+  box-shadow: 0 0 14px rgba(var(--cor-rgb), 0.55);
+}
+
+/* Compromisso concluído: continua no lugar, mais apagado. */
+.agenda-bloco.feito {
+  opacity: 0.5;
 }
 
 /* Conflito de horário (#32): contorno âmbar tracejado + ⚠ antes do nome. */
@@ -108,17 +129,19 @@
 
 .agenda-bloco-titulo {
   display: block;
+  max-width: 100%;
   overflow-wrap: break-word;
   hyphens: auto;
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1.2;
+  color: #fff;
 }
 
 .agenda-bloco-hora {
   display: block;
   font-size: 10.5px;
-  color: #d8d8e0;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 /* Bloco estreito (semana inteira no celular, zoom 100%): só o nome; o

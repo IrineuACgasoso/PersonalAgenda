@@ -916,6 +916,17 @@ export default function App() {
             onSalvar={salvarProjeto}
             onExcluir={excluirProjeto}
           />
+        ) : aba === "agenda" ? (
+          // Não depende do período (nem exige um): é tudo desta semana.
+          <VisaoAgenda
+            cadeiras={data.cadeiras}
+            rotinas={rotinas}
+            compromissos={compromissos}
+            eventosExcluidos={eventosExcluidos}
+            onAbrirCadeira={setCadeiraVistaId}
+            onAbrirRotina={setRotinaAbertaId}
+            onAbrirData={abrirCalendarioNaData}
+          />
         ) : !periodoAtivo ? (
           <EstadoVazio
             texto="Crie um período para começar"
@@ -937,14 +948,7 @@ export default function App() {
             onAtualizarPeriodo={atualizarPeriodo}
             onExcluirPeriodo={excluirPeriodo}
           />
-        ) : (
-          <VisaoAgenda
-            cadeiras={cadeirasDoPeriodo}
-            rotinas={rotinas}
-            onAbrirCadeira={setCadeiraVistaId}
-            onAbrirRotina={setRotinaAbertaId}
-          />
-        )}
+        ) : null}
       </main>
 
       {cadeiraVista && !cadeiraAberta && (

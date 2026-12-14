@@ -1,31 +1,35 @@
 import { useState } from "react";
-import { AlertTriangle, BookOpen, Repeat, ZoomIn, ZoomOut } from "lucide-react";
+import { AlertTriangle, BookOpen, CalendarClock, Repeat, ZoomIn, ZoomOut } from "lucide-react";
 import { DIAS, DIAS_FULL } from "../constants.js";
 import { formatarData } from "../utils/formatarData.js";
-import { toISO } from "../utils/afazeres.js";
+import { useHoje } from "../hooks/useHoje.js";
 import EstadoVazio from "./ui/EstadoVazio.jsx";
 import SecaoLista from "./ui/SecaoLista.jsx";
 import { datasImportantes } from "../utils/cadeiras.js";
-import { horariosNaSemana } from "../utils/rotinas.js";
-import { corVisivel } from "../utils/calendario.js";
+import { corVisivel, hexParaRgb } from "../utils/calendario.js";
 import useZoomAgenda from "../hooks/useZoomAgenda.js";
 import useMediaQuery from "../hooks/useMediaQuery.js";
-import { faixaDeHoras, percentualNaGrade } from "../utils/agendaSemanal.js";
+import { blocosDaSemana, faixaDeHoras, percentualNaGrade } from "../utils/agendaSemanal.js";
 import { ZOOM_MAX, ZOOM_MIN, textoZoom } from "../utils/zoomAgenda.js";
 import { propsDeBotao } from "../utils/acessibilidade.js";
 import { distribuirEmColunas } from "../utils/conflitos.js";
 
 const FILTROS_AGENDA_KEY = "painel-academico-filtros-agenda";
 
-// "rotinas" herda o filtro salvo do antigo "compromissos" (semanais até a v5).
+// "rotinas" herda o filtro salvo do antigo "compromissos" (semanais até a
+// v5). Filtro salvo antes de existir "rotinas" não vale para os compromissos
+// pontuais (eram as rotinas): eles começam ligados.
 function lerFiltrosAgendaIniciais() {
-  const padrao = { cadeiras: true, rotinas: true };
+  const padrao = { cadeiras: true, rotinas: true, compromissos: true };
   try {
     const raw = localStorage.getItem(FILTROS_AGENDA_KEY);
     if (!raw) return padrao;
     const salvos = JSON.parse(raw);
-    const herdado = "rotinas" in salvos || !("compromissos" in salvos) ? {} : { rotinas: salvos.compromissos };
-    return { ...padrao, ...herdado, ...salvos };
+    if (!("rotinas" in salvos) && "compromissos" in salvos) {
+      const { compromissos, ...resto } = salvos;
+      return { ...padrao, ...resto, rotinas: compromissos };
+    }
+    return { ...padrao, ...salvos };
   } catch {
     return padrao;
   }
@@ -37,7 +41,19 @@ function lerFiltrosAgendaIniciais() {
 // (manifest), por isso o giro é feito no CSS e não pelo sistema.
 const CONSULTA_AGENDA_GIRADA = "(max-width: 860px) and (orientation: portrait)";
 
-export default function VisaoAgenda({ cadeiras, rotinas = [], onAbrirCadeira, onAbrirRotina }) {
+// Agenda da semana = tudo que realmente acontece NESTA semana (seg–dom):
+// aulas de todas as cadeiras (não segue o período selecionado), rotinas e
+// compromissos, cada um dentro da sua vigência — o que já terminou some
+// (blocosDaSemana). A grade do período fica na tela Cadeiras.
+export default function VisaoAgenda({
+  cadeiras,
+  rotinas = [],
+  compromissos = [],
+  eventosExcluidos = [],
+  onAbrirCadeira,
+  onAbrirRotina,
+  onAbrirData,
+}) {
   const [filtros, setFiltros] = useState(lerFiltrosAgendaIniciais);
   // #24: a semana inteira cabe na tela; pinça / Ctrl+roda / − + ampliam.
   // Girada, a grade já ocupa a tela toda: sem zoom (a pinça em coordenadas
@@ -57,27 +73,18 @@ export default function VisaoAgenda({ cadeiras, rotinas = [], onAbrirCadeira, on
     });
   };
 
-  // Data LOCAL (#13): com toISOString() (UTC), depois das 21h as datas de hoje já apareciam como passadas.
-  const hojeStr = toISO(new Date());
+  // Data LOCAL (#13) e que vira sozinha à meia-noite (#49).
+  const hojeStr = useHoje();
 
-  const blocos = [];
-  if (filtros.cadeiras) {
-    cadeiras.forEach((c) => {
-      c.horarios.forEach((h) => {
-        blocos.push({ ...h, tipo: "cadeira", origemId: c.id, origemNome: c.nome, cor: corVisivel(c.cor) });
-      });
-    });
-  }
-  if (filtros.rotinas) {
-    // Só os horários que valem nesta semana (vigência da rotina, #56).
-    rotinas.forEach((r) => {
-      horariosNaSemana(r, hojeStr).forEach((h) => {
-        blocos.push({ ...h, tipo: "rotina", origemId: r.id, origemNome: r.nome, cor: corVisivel(r.cor) });
-      });
-    });
-  }
+  const blocos = blocosDaSemana({ cadeiras, rotinas, compromissos, eventosExcluidos }, hojeStr, filtros);
+  const abrirBloco = (b) => {
+    if (b.tipo === "rotina") onAbrirRotina(b.origemId);
+    else if (b.tipo === "compromisso") onAbrirData(b.data);
+    else onAbrirCadeira(b.origemId);
+  };
 
   // Futuras primeiro; as que já passaram ficam recolhidas no fim (#46).
+  // Também de todas as cadeiras: a tela não depende do período selecionado.
   const { proximas, anteriores } = datasImportantes(cadeiras, hojeStr);
   const itemData = (d) => (
     <div
@@ -111,7 +118,7 @@ export default function VisaoAgenda({ cadeiras, rotinas = [], onAbrirCadeira, on
       <div className="header-bar">
         <h1 className="titulo-pagina">Agenda da semana</h1>
         <span className="subtle">
-          {blocos.length} horário{blocos.length !== 1 ? "s" : ""} fixo{blocos.length !== 1 ? "s" : ""}
+          {blocos.length} horário{blocos.length !== 1 ? "s" : ""} nesta semana
         </span>
         {totalConflitos > 0 && (
           <span className="agenda-conflitos" title="Horários que se cruzam aparecem lado a lado, com ⚠">
@@ -126,6 +133,12 @@ export default function VisaoAgenda({ cadeiras, rotinas = [], onAbrirCadeira, on
         </button>
         <button className={`filtro-chip${filtros.rotinas ? " ativo" : ""}`} onClick={() => alternarFiltro("rotinas")}>
           <Repeat size={13} /> Rotinas
+        </button>
+        <button
+          className={`filtro-chip${filtros.compromissos ? " ativo" : ""}`}
+          onClick={() => alternarFiltro("compromissos")}
+        >
+          <CalendarClock size={13} /> Compromissos
         </button>
         {blocos.length > 0 && !girada && (
           <div className="agenda-zoom" role="group" aria-label="Zoom da agenda">
@@ -155,7 +168,7 @@ export default function VisaoAgenda({ cadeiras, rotinas = [], onAbrirCadeira, on
       </div>
 
       {blocos.length === 0 ? (
-        <EstadoVazio texto="Cadastre horários nas cadeiras ou rotinas para ver a agenda" />
+        <EstadoVazio texto="Nada marcado para esta semana" />
       ) : (
         <div className={girada ? "agenda-girada" : undefined}>
           <div
@@ -188,27 +201,26 @@ export default function VisaoAgenda({ cadeiras, rotinas = [], onAbrirCadeira, on
                     const top = percentualNaGrade(b.inicio, faixa.inicio, faixa.fim);
                     const bottom = percentualNaGrade(b.fim, faixa.inicio, faixa.fim);
                     const { coluna, colunas, conflito } = posicoes[idx].get(b);
+                    // Visual da mini agenda da cadeira: bloco preenchido na
+                    // cor (--cor-rgb), contorno e brilho; nome centralizado.
                     return (
                       <div
-                        key={b.id}
-                        className={`agenda-bloco${conflito ? " conflito" : ""}`}
+                        key={b.chave}
+                        className={`agenda-bloco${conflito ? " conflito" : ""}${b.feito ? " feito" : ""}`}
                         style={{
                           top: `${top}%`,
                           height: `${Math.max(bottom - top, 4)}%`,
                           "--col": coluna,
                           "--cols": colunas,
-                          background: b.cor + "22",
-                          borderLeft: `3px solid ${b.cor}`,
+                          "--cor-rgb": hexParaRgb(b.cor),
+                          borderColor: b.cor,
                         }}
-                        {...propsDeBotao(
-                          () => (b.tipo === "rotina" ? onAbrirRotina(b.origemId) : onAbrirCadeira(b.origemId)),
-                          {
-                            "aria-label": `${b.origemNome}, ${DIAS_FULL[idx]}, ${b.inicio} a ${b.fim}${conflito ? ", em conflito de horário" : ""}`,
-                          },
-                        )}
-                        title={`${b.origemNome} · ${b.inicio}–${b.fim}${conflito ? " · ⚠ conflito de horário" : ""}`}
+                        {...propsDeBotao(() => abrirBloco(b), {
+                          "aria-label": `${b.origemNome}, ${DIAS_FULL[idx]}, ${b.inicio} a ${b.fim}${b.feito ? ", concluído" : ""}${conflito ? ", em conflito de horário" : ""}`,
+                        })}
+                        title={`${b.origemNome} · ${b.inicio}–${b.fim}${b.feito ? " · concluído" : ""}${conflito ? " · ⚠ conflito de horário" : ""}`}
                       >
-                        <span className="agenda-bloco-titulo" style={{ color: b.cor }}>
+                        <span className="agenda-bloco-titulo">
                           {conflito && <AlertTriangle size={10} className="agenda-bloco-alerta" />}
                           {b.origemNome}
                         </span>

@@ -391,6 +391,11 @@
     border: none;
   }
 
+  .tela-agenda-periodo {
+    height: 100dvh;
+    max-height: none;
+  }
+
   .tela-cadeira-acoes {
     top: calc(8px + env(safe-area-inset-top));
     right: 8px;
