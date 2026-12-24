@@ -5,7 +5,7 @@
    visual "base" e não misturar responsividade com estrutura. */
 
 .sidebar {
-  width: 234px;
+  width: 248px;
   flex-shrink: 0;
   height: 100%;
   overflow-y: auto;
@@ -15,80 +15,100 @@
   border-right: 1px solid var(--vidro-borda);
   display: flex;
   flex-direction: column;
-  padding: 18px 12px;
+  padding: 20px 14px;
 }
 
 .sidebar-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 6px 18px;
+  gap: 10px;
+  padding: 2px 8px 22px;
 }
 
+/* Marca: um "botão de pílula" índigo com brilho, no lugar do pontinho. */
 .logo-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px rgba(99, 102, 241, 0.8);
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--raio-xs);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.45), transparent 45%), var(--accent-grad);
+  box-shadow:
+    0 4px 14px rgba(99, 102, 241, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .logo-text {
-  font-size: 14.5px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
+  font-size: 15.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
 }
 
 .sidebar-secao {
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
+/* Rótulo do grupo em frase normal, discreto (antes: MAIÚSCULAS espaçadas). */
 .sidebar-secao-label {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--texto-sutil);
-  padding: 0 6px 8px;
+  padding: 0 12px 6px;
   cursor: default;
 }
 
 .nav-btn {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 9px 10px;
-  border-radius: 8px;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: var(--raio-pilula);
   border: 1px solid transparent;
   background: transparent;
   color: var(--texto-fraco);
-  font-size: 14px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
   cursor: pointer;
   text-align: left;
   margin-bottom: 2px;
   transition:
-    background 0.15s,
-    border-color 0.15s,
-    color 0.15s;
+    background var(--transicao),
+    border-color var(--transicao),
+    color var(--transicao);
+}
+
+.nav-btn svg {
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
 .nav-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.055);
   color: #fff;
 }
 
 .nav-btn.ativo {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02)), rgba(99, 102, 241, 0.16);
-  border-color: rgba(129, 140, 248, 0.35);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.01)), var(--accent-suave);
+  border-color: rgba(129, 140, 248, 0.3);
   color: #fff;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.14);
+}
+
+.nav-btn.ativo svg {
+  opacity: 1;
+  color: var(--accent-2);
 }
 
 .backup-secao {
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 14px;
   border-top: 1px solid var(--vidro-borda);
 }
 
@@ -102,8 +122,8 @@
 }
 
 .status-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
 }
 .status-dot.saved {
@@ -138,7 +158,7 @@
   align-items: center;
   gap: 4px;
   padding: 7px 8px;
-  border-radius: 7px;
+  border-radius: var(--raio-xs);
   font-size: 14px;
   cursor: pointer;
   color: #c4c4cc;
@@ -165,4 +185,12 @@
   flex: 1;
   cursor: pointer;
   user-select: none;
+}
+
+/* Entrar (sem login): botão da largura da sidebar, mais discreto. */
+.sidebar-entrar {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 12px;
+  font-size: 13px;
 }

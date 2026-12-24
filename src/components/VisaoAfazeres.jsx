@@ -8,8 +8,8 @@
 //    escolhida num calendário que só mostra os dias da repetição — sem fim
 //    = para sempre.
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Plus, Trash2, Check, Trash, Repeat, CalendarDays, Edit2, X, AlertTriangle } from "lucide-react";
-import { ROTINA_OPCOES, URGENCIA_CORES, DIAS_FULL } from "../constants.js";
+import { Plus, Trash2, Check, Trash, Repeat, CalendarDays, Edit2, X, AlertTriangle, Sparkles } from "lucide-react";
+import { ROTINA_OPCOES, DIAS_FULL } from "../constants.js";
 import useDialogos from "../hooks/useDialogos";
 import {
   toISO,
@@ -31,6 +31,7 @@ import EstadoVazio from "./ui/EstadoVazio.jsx";
 import SeletorCor from "./ui/SeletorCor.jsx";
 import SeletorData from "./ui/SeletorData.jsx";
 import BarraUrgencia from "./ui/BarraUrgencia.jsx";
+import SeletorUrgencia from "./ui/SeletorUrgencia.jsx";
 import SecaoLista from "./ui/SecaoLista.jsx";
 import { useNavegacaoEnter } from "../hooks/useNavegacaoEnter.js";
 
@@ -52,6 +53,9 @@ function FormularioAfazer({ onSalvar, itemEmEdicao, onCancelarEdicao, gatilhoNov
   const [dataFim, setDataFim] = useState("");
   const [urgencia, setUrgencia] = useState(1);
   const [cor, setCor] = useState(COR_PADRAO_AFAZER);
+  // Formulário começa compacto (só a pergunta) e abre os detalhes ao tocar
+  // no nome: a lista fica à vista, principalmente no celular.
+  const [aberto, setAberto] = useState(false);
   const formRef = useRef(null);
   const nomeRef = useRef(null);
   useNavegacaoEnter(formRef);
@@ -66,6 +70,7 @@ function FormularioAfazer({ onSalvar, itemEmEdicao, onCancelarEdicao, gatilhoNov
     setDataFim("");
     setUrgencia(1);
     setCor(COR_PADRAO_AFAZER);
+    setAberto(false);
     if (onCancelarEdicao) onCancelarEdicao();
   };
 
@@ -158,119 +163,122 @@ function FormularioAfazer({ onSalvar, itemEmEdicao, onCancelarEdicao, gatilhoNov
       : "Qualquer semana"
     : "Sem data";
 
+  const detalhes = aberto || !!itemEmEdicao || !!nome || !!data;
+
   return (
-    <div className="form-card" ref={formRef}>
-      <div className="form-card-titulo">{itemEmEdicao ? "Editar afazer" : "Novo afazer"}</div>
-      <input
-        className="input"
-        placeholder="O que precisa ser feito? ex: Estudar para a prova"
-        value={nome}
-        onChange={(e) => setNome(e.target.value)}
-        ref={nomeRef}
-      />
+    <div className={`form-card${detalhes ? "" : " compacto"}`} ref={formRef}>
+      {detalhes && <div className="form-card-titulo">{itemEmEdicao ? "Editar afazer" : "Novo afazer"}</div>}
+      <div className="form-nome-linha">
+        {!detalhes && <Plus size={18} className="form-nome-mais" aria-hidden="true" />}
+        <input
+          className="input form-nome"
+          placeholder={detalhes ? "O que precisa ser feito?" : "Novo afazer…"}
+          aria-label="Nome do afazer"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          onFocus={() => setAberto(true)}
+          onClick={() => setAberto(true)}
+          ref={nomeRef}
+        />
+      </div>
 
-      <div className="form-campos">
-        <div className="form-campo">
-          <span className="form-campo-rotulo">{repete ? "Começa em" : "Dia"}</span>
-          <SeletorData valor={data} onChange={setData} placeholder={placeholderData} limpavel />
-        </div>
+      {detalhes && (
+        <>
+          <div className="form-campos">
+            <div className="form-campo">
+              <span className="form-campo-rotulo">{repete ? "Começa em" : "Dia"}</span>
+              <SeletorData valor={data} onChange={setData} placeholder={placeholderData} limpavel />
+            </div>
 
-        <div className="form-campo">
-          <span className="form-campo-rotulo">Repetição</span>
-          <select className="input" value={rotinaTipo} onChange={(e) => setRotinaTipo(e.target.value)}>
-            {ROTINA_OPCOES.map((o) => (
-              <option key={o.valor} value={o.valor}>
-                {ROTULO_OPCAO[o.valor] || o.label}
-              </option>
-            ))}
-          </select>
-        </div>
+            <div className="form-campo">
+              <span className="form-campo-rotulo">Repetição</span>
+              <select className="input" value={rotinaTipo} onChange={(e) => setRotinaTipo(e.target.value)}>
+                {ROTINA_OPCOES.map((o) => (
+                  <option key={o.valor} value={o.valor}>
+                    {ROTULO_OPCAO[o.valor] || o.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {rotinaTipo === "personalizada" && (
-          <div className="form-campo">
-            <span className="form-campo-rotulo">A cada quantos dias</span>
-            <input
-              className="input"
-              type="number"
-              min={1}
-              value={intervaloDias}
-              onChange={(e) => setIntervaloDias(e.target.value)}
-            />
+            {rotinaTipo === "personalizada" && (
+              <div className="form-campo">
+                <span className="form-campo-rotulo">A cada quantos dias</span>
+                <input
+                  className="input"
+                  type="number"
+                  min={1}
+                  value={intervaloDias}
+                  onChange={(e) => setIntervaloDias(e.target.value)}
+                />
+              </div>
+            )}
+
+            {rotinaTipo === "dias_especificos" && (
+              <div className="form-campo form-campo-largo">
+                <span className="form-campo-rotulo">Dias da semana</span>
+                <div className="dias-semana-picker">
+                  {LETRA_DIA.map((letra, d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      title={DIAS_FULL[d]}
+                      className={`dia-semana-bolinha${diasSemana.includes(d) ? " ativa" : ""}`}
+                      onClick={() => alternarDiaSemana(d)}
+                    >
+                      {letra}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {repete && (
+              <div className="form-campo">
+                <span className="form-campo-rotulo">Termina em</span>
+                <SeletorData
+                  valor={dataFim}
+                  onChange={setDataFim}
+                  placeholder="Para sempre (∞)"
+                  permitidas={datasPossiveisDeFim}
+                  minimo={rascunho.data || hojeISO}
+                  marcada={rascunho.data}
+                  mesInicial={rascunho.data > hojeISO ? rascunho.data : ""}
+                  invalido={fimInvalido}
+                  limpavel
+                />
+                {fimInvalido && <span className="form-erro">Essa data não é um dia da repetição.</span>}
+              </div>
+            )}
           </div>
-        )}
 
-        {rotinaTipo === "dias_especificos" && (
-          <div className="form-campo form-campo-largo">
-            <span className="form-campo-rotulo">Dias da semana</span>
-            <div className="dias-semana-picker">
-              {LETRA_DIA.map((letra, d) => (
-                <button
-                  key={d}
-                  type="button"
-                  title={DIAS_FULL[d]}
-                  className={`dia-semana-bolinha${diasSemana.includes(d) ? " ativa" : ""}`}
-                  onClick={() => alternarDiaSemana(d)}
-                >
-                  {letra}
-                </button>
-              ))}
+          <div className="form-campos">
+            <div className="form-campo">
+              <span className="form-campo-rotulo">Urgência</span>
+              <SeletorUrgencia valor={urgencia} onChange={setUrgencia} />
+            </div>
+
+            <div className="form-campo">
+              <SeletorCor valor={cor} onChange={setCor} adiarMs={0} label="Cor" />
             </div>
           </div>
-        )}
 
-        {repete && (
-          <div className="form-campo">
-            <span className="form-campo-rotulo">Termina em</span>
-            <SeletorData
-              valor={dataFim}
-              onChange={setDataFim}
-              placeholder="Para sempre (∞)"
-              permitidas={datasPossiveisDeFim}
-              minimo={rascunho.data || hojeISO}
-              marcada={rascunho.data}
-              mesInicial={rascunho.data > hojeISO ? rascunho.data : ""}
-              invalido={fimInvalido}
-              limpavel
-            />
-            {fimInvalido && <span className="form-erro">Essa data não é um dia da repetição.</span>}
-          </div>
-        )}
-      </div>
+          <p className="form-resumo">
+            <Sparkles size={15} aria-hidden="true" />
+            {descreverAfazer(rascunho, hojeISO)}
+          </p>
 
-      <div className="form-campo">
-        <span className="form-campo-rotulo">Urgência</span>
-        <div className="urgencia-picker">
-          {[1, 2, 3].map((n) => (
-            <button
-              key={n}
-              type="button"
-              className={`urgencia-opcao${urgencia === n ? " ativa" : ""}`}
-              onClick={() => setUrgencia(n)}
-              style={{ borderColor: URGENCIA_CORES[n] }}
-            >
-              <BarraUrgencia nivel={n} />
+          <div className="form-acoes">
+            <button className="btn-secundario" onClick={limpar}>
+              <X size={15} /> Cancelar
             </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="form-campo">
-        <SeletorCor valor={cor} onChange={setCor} adiarMs={0} label="Cor:" />
-      </div>
-
-      <p className="form-resumo">{descreverAfazer(rascunho, hojeISO)}</p>
-
-      <div className="form-acoes">
-        <button className="btn-primario full" onClick={submit}>
-          {itemEmEdicao ? <Check size={15} /> : <Plus size={15} />}
-          {itemEmEdicao ? "Salvar alterações" : "Adicionar afazer"}
-        </button>
-        {itemEmEdicao && (
-          <button className="btn-secundario" onClick={limpar} title="Cancelar edição">
-            <X size={15} />
-          </button>
-        )}
-      </div>
+            <button className="btn-primario full" onClick={submit}>
+              {itemEmEdicao ? <Check size={16} /> : <Plus size={16} />}
+              {itemEmEdicao ? "Salvar alterações" : "Adicionar afazer"}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

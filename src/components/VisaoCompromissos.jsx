@@ -40,6 +40,8 @@ function FormularioCompromisso({
   const [cor, setCor] = useState(COR_PADRAO_COMPROMISSO);
   // Lembretes deste compromisso (#23): undefined = padrão global.
   const [lembretes, setLembretes] = useState(undefined);
+  // Começa compacto (só a pergunta); abre os detalhes ao tocar no nome.
+  const [aberto, setAberto] = useState(false);
   const formRef = useRef(null);
   const nomeRef = useRef(null);
   useNavegacaoEnter(formRef);
@@ -51,6 +53,7 @@ function FormularioCompromisso({
     setFim("");
     setCor(COR_PADRAO_COMPROMISSO);
     setLembretes(undefined);
+    setAberto(false);
     if (onCancelarEdicao) onCancelarEdicao();
   };
 
@@ -86,60 +89,70 @@ function FormularioCompromisso({
     limpar();
   };
 
+  const detalhes = aberto || !!itemEmEdicao || !!nome || !!data;
+
   return (
-    <div className="form-card" ref={formRef}>
-      <div className="form-card-titulo">{itemEmEdicao ? "Editar compromisso" : "Novo compromisso"}</div>
-      <input
-        className="input"
-        placeholder="O que vai acontecer? ex: Dentista, Reunião do projeto"
-        value={nome}
-        onChange={(e) => setNome(e.target.value)}
-        ref={nomeRef}
-      />
-
-      <div className="form-campos">
-        <div className="form-campo">
-          <span className="form-campo-rotulo">Data</span>
-          <SeletorData valor={data} onChange={setData} placeholder="Escolher data" />
-        </div>
-        <div className="form-campo form-campo-horas">
-          <div>
-            <span className="form-campo-rotulo">Início</span>
-            <input className="input" type="time" value={inicio} onChange={(e) => setInicio(e.target.value)} />
-          </div>
-          <div>
-            <span className="form-campo-rotulo">Fim (opcional)</span>
-            <input className="input" type="time" value={fim} onChange={(e) => setFim(e.target.value)} />
-          </div>
-        </div>
-      </div>
-
-      <div className="form-campo">
-        <SeletorCor valor={cor} onChange={setCor} adiarMs={0} label="Cor:" />
-      </div>
-
-      <div className="form-campo">
-        <SeletorLembretes
-          valor={lembretes}
-          onChange={setLembretes}
-          padrao={lembretesPadrao}
-          opcoes={OPCOES_LEMBRETE.compromissos}
-          personalizavel
-          unidadeInicial="h"
+    <div className={`form-card${detalhes ? "" : " compacto"}`} ref={formRef}>
+      {detalhes && <div className="form-card-titulo">{itemEmEdicao ? "Editar compromisso" : "Novo compromisso"}</div>}
+      <div className="form-nome-linha">
+        {!detalhes && <Plus size={18} className="form-nome-mais" aria-hidden="true" />}
+        <input
+          className="input form-nome"
+          placeholder={detalhes ? "O que vai acontecer?" : "Novo compromisso…"}
+          aria-label="Nome do compromisso"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          onFocus={() => setAberto(true)}
+          onClick={() => setAberto(true)}
+          ref={nomeRef}
         />
       </div>
 
-      <div className="form-acoes">
-        <button className="btn-primario full" onClick={submit}>
-          {itemEmEdicao ? <Check size={15} /> : <Plus size={15} />}
-          {itemEmEdicao ? "Salvar alterações" : "Adicionar compromisso"}
-        </button>
-        {itemEmEdicao && (
-          <button className="btn-secundario" onClick={limpar} title="Cancelar edição">
-            <X size={15} />
-          </button>
-        )}
-      </div>
+      {detalhes && (
+        <>
+          <div className="form-campos">
+            <div className="form-campo">
+              <span className="form-campo-rotulo">Data</span>
+              <SeletorData valor={data} onChange={setData} placeholder="Escolher data" />
+            </div>
+            <div className="form-campo form-campo-horas">
+              <div>
+                <span className="form-campo-rotulo">Início</span>
+                <input className="input" type="time" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+              </div>
+              <div>
+                <span className="form-campo-rotulo">Fim (opcional)</span>
+                <input className="input" type="time" value={fim} onChange={(e) => setFim(e.target.value)} />
+              </div>
+            </div>
+          </div>
+
+          <div className="form-campo">
+            <SeletorCor valor={cor} onChange={setCor} adiarMs={0} label="Cor" />
+          </div>
+
+          <div className="form-campo">
+            <SeletorLembretes
+              valor={lembretes}
+              onChange={setLembretes}
+              padrao={lembretesPadrao}
+              opcoes={OPCOES_LEMBRETE.compromissos}
+              personalizavel
+              unidadeInicial="h"
+            />
+          </div>
+
+          <div className="form-acoes">
+            <button className="btn-secundario" onClick={limpar}>
+              <X size={15} /> Cancelar
+            </button>
+            <button className="btn-primario full" onClick={submit}>
+              {itemEmEdicao ? <Check size={16} /> : <Plus size={16} />}
+              {itemEmEdicao ? "Salvar alterações" : "Adicionar compromisso"}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

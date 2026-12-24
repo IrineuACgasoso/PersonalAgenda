@@ -11,27 +11,48 @@
    metálico + leve transparência (backdrop-filter) + borda clara fina. */
 
 :root {
+  /* Tema escuro de verdade: calendário/relógio nativos (date/time), barras
+     de rolagem e o select abrem escuros, em vez do branco do sistema. */
+  color-scheme: dark;
+
   --bg: #0a0b0f;
   --bg-elevado: #101216;
 
   --vidro-grad: linear-gradient(
     155deg,
-    rgba(255, 255, 255, 0.085),
+    rgba(255, 255, 255, 0.075),
     rgba(255, 255, 255, 0.015) 55%,
     rgba(255, 255, 255, 0.03) 100%
   );
   --vidro-cor: rgba(26, 28, 34, 0.62);
-  --vidro-borda: rgba(255, 255, 255, 0.09);
-  --vidro-borda-forte: rgba(255, 255, 255, 0.18);
-  --vidro-sombra: 0 10px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --vidro-borda: rgba(255, 255, 255, 0.075);
+  --vidro-borda-forte: rgba(255, 255, 255, 0.16);
+  --vidro-sombra: 0 12px 32px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --vidro-blur: blur(18px) saturate(150%);
 
-  --raio-lg: 16px;
-  --raio-md: 12px;
-  --raio-sm: 9px;
+  /* Formas (modernização 2026-12): cantos mais redondos em tudo, para o
+     app parecer menos "planilha". Peças pequenas (ícones, chips) usam
+     --raio-xs; campos e linhas --raio-sm; cards --raio-md; telas e modais
+     --raio-lg; botões e etiquetas em pílula (--raio-pilula). */
+  --raio-xl: 28px;
+  --raio-lg: 22px;
+  --raio-md: 18px;
+  --raio-sm: 14px;
+  --raio-xs: 10px;
+  --raio-pilula: 999px;
+
+  /* Campos e botões: altura confortável de toque (≥ 44px no celular). */
+  --altura-campo: 44px;
+  --campo-fundo: rgba(255, 255, 255, 0.045);
+  --campo-fundo-hover: rgba(255, 255, 255, 0.065);
+  --anel-foco: 0 0 0 3px rgba(129, 140, 248, 0.28);
+
+  --transicao: 0.18s cubic-bezier(0.2, 0.7, 0.3, 1);
 
   --accent: #6366f1;
   --accent-2: #818cf8;
+  --accent-suave: rgba(99, 102, 241, 0.14);
+  --accent-grad: linear-gradient(155deg, #7c7ff7, var(--accent));
   --texto: #f0f1f5;
   /* Contraste (#24): secundário ≥ 8:1 e terciário ≥ 5,6:1 sobre os cards
      (#1d1f25). Antes havia cinzas soltos (o mais escuro dava ≈ 3:1) ilegíveis no sol. */
@@ -39,13 +60,13 @@
   --texto-sutil: #9696a1;
 
   /* Escala tipográfica (#24): título da tela > título de seção > título de
-     card > item > secundário > rótulo (MAIÚSCULAS, agrupa itens). */
-  --fs-titulo: 26px;
+     card > item > secundário > rótulo (agrupa itens). */
+  --fs-titulo: 28px;
   --fs-secao: 17px;
   --fs-card: 16px;
   --fs-item: 14.5px;
   --fs-sutil: 13px;
-  --fs-rotulo: 12px;
+  --fs-rotulo: 12.5px;
 
   font-size: 16px;
 }
@@ -56,8 +77,37 @@
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(129, 140, 248, 0.4);
+}
+
+/* Barras de rolagem finas e arredondadas (desktop). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* ---------- layout raiz ---------- */
@@ -67,7 +117,7 @@ body {
   overflow: hidden;
   background: var(--bg);
   background-image:
-    radial-gradient(ellipse 1200px 700px at 15% -10%, rgba(99, 102, 241, 0.08), transparent 60%),
+    radial-gradient(ellipse 1200px 700px at 15% -10%, rgba(99, 102, 241, 0.1), transparent 60%),
     radial-gradient(ellipse 900px 600px at 100% 110%, rgba(56, 189, 248, 0.05), transparent 55%);
   color: var(--texto);
 }
@@ -89,28 +139,30 @@ body {
    geral, com o calendário) usam o modificador `.main-larga`. */
 .main {
   flex: 1;
-  padding: 30px 40px 40px;
+  padding: 34px 44px 48px;
   overflow-y: auto;
-  max-width: 900px;
+  max-width: 920px;
   width: 100%;
 }
 
 .main.main-larga {
-  max-width: 1180px;
+  max-width: 1200px;
 }
 
 .header-bar {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 22px;
 }
 
 .titulo-pagina {
   font-size: var(--fs-titulo);
   font-weight: 750;
   margin: 0;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 h2.titulo-secao {
@@ -127,14 +179,14 @@ h2.titulo-secao {
 
 .add-row {
   display: flex;
-  gap: 8px;
-  margin-bottom: 22px;
+  gap: 10px;
+  margin-bottom: 24px;
 }
 
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
 }
 
 .form-grid.duas-colunas {
@@ -143,7 +195,7 @@ h2.titulo-secao {
 
 .form-grid.campo-mais-botao {
   grid-template-columns: 1fr auto;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 /* ---------- botões e inputs genéricos ---------- */
@@ -151,56 +203,114 @@ h2.titulo-secao {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--raio-xs);
   border: none;
   background: rgba(255, 255, 255, 0.06);
   color: var(--texto-fraco);
   cursor: pointer;
+  transition:
+    background var(--transicao),
+    color var(--transicao);
+}
+
+.icon-btn-sm:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--texto);
 }
 
 .icon-btn-ghost {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--raio-pilula);
   border: none;
   background: transparent;
   color: var(--texto-fraco);
   cursor: pointer;
   flex-shrink: 0;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background var(--transicao),
+    color var(--transicao);
 }
 
 .icon-btn-ghost:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--texto);
 }
 
+/* Campo de texto/seleção: "pílula" macia, preenchida, sem contorno duro.
+   No foco ganha um halo índigo (em vez de só trocar a cor da borda). */
 .input {
   flex: 1;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)), rgba(20, 22, 27, 0.7);
+  min-height: var(--altura-campo);
+  background: var(--campo-fundo);
   border: 1px solid var(--vidro-borda);
   border-radius: var(--raio-sm);
   color: var(--texto);
-  padding: 10px 12px;
+  padding: 10px 14px;
+  font-family: inherit;
   font-size: 14.5px;
   outline: none;
   width: 100%;
-  transition: border-color 0.15s;
+  transition:
+    border-color var(--transicao),
+    background var(--transicao),
+    box-shadow var(--transicao);
+}
+
+.input::placeholder {
+  color: var(--texto-sutil);
+  opacity: 0.85;
 }
 
 .input:hover {
+  background: var(--campo-fundo-hover);
   border-color: var(--vidro-borda-forte);
 }
 
 .input:focus {
-  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--accent-2);
+  box-shadow: var(--anel-foco);
+}
+
+textarea.input {
+  min-height: 0;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+/* Select com seta própria (a nativa ficava colada na borda e destoava). */
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b4b4bf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+
+select.input option {
+  background: #16181d;
+  color: var(--texto);
+}
+
+/* Relógio/calendário nativos: ícone claro e redondo ao passar o mouse. */
+.input::-webkit-calendar-picker-indicator {
+  opacity: 0.7;
+  cursor: pointer;
+  border-radius: var(--raio-xs);
+  padding: 2px;
+}
+
+.input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 /* Contorno de navegação por teclado (Enter) — permite ver qual campo/opção
@@ -213,67 +323,93 @@ a:focus-visible,
 [tabindex]:focus-visible,
 .seletor-cor-swatch:focus-visible,
 .painel-title-input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-2);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--raio-xs);
+}
+
+/* Campo de texto já tem o halo do :focus: o contorno extra só pesava. */
+.input:focus-visible {
+  outline: none;
+  border-radius: var(--raio-sm);
 }
 
 /* Botões redondos/pequenos (ícones, chips) ficam melhor com contorno também
    redondo em vez de quadrado. */
 .icon-btn-ghost:focus-visible,
-.urgencia-opcao:focus-visible {
-  border-radius: 8px;
+.urgencia-opcao:focus-visible,
+.btn-primario:focus-visible,
+.btn-secundario:focus-visible {
+  border-radius: var(--raio-pilula);
 }
 
 .btn-primario {
   display: flex;
   align-items: center;
-  gap: 6px;
-  background: linear-gradient(155deg, #7477f5, var(--accent));
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--altura-campo);
+  background: var(--accent-grad);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--raio-sm);
-  padding: 10px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--raio-pilula);
+  padding: 10px 20px;
+  font-family: inherit;
   font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  box-shadow:
+    0 6px 18px rgba(99, 102, 241, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
   transition:
-    filter 0.15s,
-    transform 0.1s;
+    filter var(--transicao),
+    transform 0.1s,
+    box-shadow var(--transicao);
 }
 
 .btn-primario:hover {
   filter: brightness(1.08);
+  box-shadow:
+    0 8px 22px rgba(99, 102, 241, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .btn-primario:active {
-  transform: translateY(1px);
+  transform: translateY(1px) scale(0.99);
 }
 
 .btn-primario.full {
   width: 100%;
-  justify-content: center;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .btn-secundario {
-  background: rgba(255, 255, 255, 0.04);
-  color: #c4c4cc;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--altura-campo);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d0d0d8;
   border: 1px solid var(--vidro-borda);
-  border-radius: var(--raio-sm);
-  padding: 10px 15px;
+  border-radius: var(--raio-pilula);
+  padding: 10px 18px;
+  font-family: inherit;
   font-size: 14.5px;
+  font-weight: 500;
   cursor: pointer;
+  white-space: nowrap;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--transicao),
+    border-color var(--transicao),
+    color var(--transicao);
 }
 
 .btn-secundario:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
   border-color: var(--vidro-borda-forte);
+  color: var(--texto);
 }
 
 .btn-secundario:disabled {
@@ -287,13 +423,16 @@ a:focus-visible,
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   text-align: center;
-  border: 1px dashed var(--vidro-borda-forte);
-  border-radius: var(--raio-md);
-  padding: 50px 20px;
-  background: rgba(255, 255, 255, 0.015);
+  border: 1.5px dashed rgba(255, 255, 255, 0.12);
+  border-radius: var(--raio-lg);
+  padding: 52px 20px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--texto-fraco);
 }
 
 .vazio.pequeno {
   padding: 22px 12px;
+  border-radius: var(--raio-md);
 }

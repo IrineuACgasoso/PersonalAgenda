@@ -5,8 +5,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "../ui/Dialogos.jsx";
-import BarraUrgencia from "../ui/BarraUrgencia.jsx";
-import { URGENCIA_CORES, URGENCIA_LABELS } from "../../constants";
+import SeletorUrgencia from "../ui/SeletorUrgencia.jsx";
 import { uid as gerarId } from "../../utils/id";
 import { erroDaIdeia } from "../../utils/projetos";
 
@@ -60,23 +59,7 @@ export default function FormularioIdeia({ ideia, opcoes, pastaInicial, onSalvar,
 
         <div className="form-campo">
           <span className="form-campo-rotulo">Urgência</span>
-          <div className="urgencia-picker" role="radiogroup" aria-label="Urgência">
-            {[1, 2, 3].map((n) => (
-              <button
-                key={n}
-                type="button"
-                role="radio"
-                aria-checked={urgencia === n}
-                aria-label={URGENCIA_LABELS[n]}
-                className={`urgencia-opcao${urgencia === n ? " ativa" : ""}`}
-                onClick={() => setUrgencia(n)}
-                style={{ borderColor: URGENCIA_CORES[n] }}
-              >
-                <BarraUrgencia nivel={n} />
-              </button>
-            ))}
-            <span className="subtle">{URGENCIA_LABELS[urgencia]}</span>
-          </div>
+          <SeletorUrgencia valor={urgencia} onChange={setUrgencia} />
         </div>
 
         <div className="form-campo">

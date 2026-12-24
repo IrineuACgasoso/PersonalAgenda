@@ -11,7 +11,7 @@
   --agenda-col-hora: 48px;
   --agenda-hora: 44px;
   border: 1px solid var(--vidro-borda);
-  border-radius: var(--raio-md);
+  border-radius: var(--raio-lg);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
@@ -88,7 +88,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  border-radius: 6px;
+  border-radius: var(--raio-xs);
   border: 1px solid;
   padding: 3px 6px;
   overflow: hidden;
@@ -191,26 +191,30 @@
 .lista-proximas-datas {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   margin-top: 12px;
 }
 
 .data-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 13px;
+  gap: 12px;
+  min-height: 60px;
+  padding: 11px 14px;
   background: var(--vidro-grad), var(--vidro-cor);
   backdrop-filter: var(--vidro-blur);
   -webkit-backdrop-filter: var(--vidro-blur);
   border: 1px solid var(--vidro-borda);
-  border-radius: var(--raio-sm);
+  border-radius: var(--raio-md);
   cursor: pointer;
-  transition: border-color 0.15s;
+  transition:
+    border-color var(--transicao),
+    box-shadow var(--transicao);
 }
 
 .data-item:hover {
   border-color: var(--vidro-borda-forte);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 
 .data-item.passada {
@@ -258,8 +262,8 @@
   background: var(--vidro-grad), rgba(24, 26, 32, 0.88);
   backdrop-filter: var(--vidro-blur);
   border: 1.5px solid var(--accent);
-  border-radius: var(--raio-sm);
-  padding: 7px 13px;
+  border-radius: var(--raio-pilula);
+  padding: 8px 15px;
   font-size: 13px;
   font-weight: 700;
   color: #fff;
@@ -286,7 +290,7 @@
 .data-item-faixa {
   width: 4px;
   align-self: stretch;
-  border-radius: 2px;
+  border-radius: var(--raio-pilula);
 }
 
 .data-item-titulo {
@@ -335,8 +339,9 @@
   flex: 0 0 56px;
   text-align: right;
   font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
 }
 
 .data-item .data-item-faixa {

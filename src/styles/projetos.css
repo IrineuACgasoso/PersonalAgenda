@@ -183,7 +183,7 @@ a.tp-link:hover {
 .tp-trilha-item {
   padding: 3px 6px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--raio-xs);
   background: none;
   color: var(--texto-fraco);
   font-family: inherit;

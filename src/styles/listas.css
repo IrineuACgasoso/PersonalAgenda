@@ -5,11 +5,14 @@
    check) fica em afazeres.css. */
 
 .pagina-descricao {
-  margin: -6px 0 0;
-  font-size: 13px;
+  margin: -8px 0 0;
+  font-size: 13.5px;
 }
 
-/* ---------- formulário ---------- */
+/* ---------- formulário ----------
+   Pensado para ser preenchido "como uma frase": primeiro a pergunta grande
+   (o nome), depois os detalhes em campos com rótulo curto, e no fim o
+   resumo do que vai acontecer + o botão, alinhados à direita. */
 .form-card {
   /* position + z-index: o popover do seletor de data precisa ficar ACIMA
      dos itens da lista, que também têm backdrop-filter (cada um vira um
@@ -18,31 +21,96 @@
   z-index: 5;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   background: var(--vidro-grad), var(--vidro-cor);
   backdrop-filter: var(--vidro-blur);
   -webkit-backdrop-filter: var(--vidro-blur);
   border: 1px solid var(--vidro-borda);
-  border-radius: var(--raio-md);
-  padding: 16px;
-  margin: 16px 0 22px;
+  border-radius: var(--raio-lg);
+  padding: 20px 22px 22px;
+  margin: 16px 0 26px;
   box-shadow: var(--vidro-sombra);
   scroll-margin-top: 16px;
 }
 
 .form-card-titulo {
-  font-size: var(--fs-rotulo);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--texto-fraco);
+  color: var(--texto);
+}
+
+/* Bolinha índigo antes do título do formulário. */
+.form-card-titulo::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 10px rgba(129, 140, 248, 0.7);
+}
+
+/* O nome é a pergunta principal: texto grande, campo sem moldura que só
+   ganha fundo no foco (como escrever num caderno). */
+.input.form-nome {
+  min-height: 52px;
+  padding: 12px 16px;
+  font-size: 17px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.035);
+  border-color: transparent;
+  border-radius: var(--raio-md);
+}
+
+/* Fechado: só a pergunta, com um "+" na frente (toque abre os detalhes). */
+.form-card.compacto {
+  padding: 8px;
+  border-radius: var(--raio-lg);
+}
+
+.form-nome-linha {
+  position: relative;
+  display: flex;
+}
+
+.form-nome-mais {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--accent-2);
+  pointer-events: none;
+}
+
+.form-card.compacto .input.form-nome {
+  padding-left: 44px;
+  font-size: 15.5px;
+  background: transparent;
+}
+
+.form-card.compacto .input.form-nome:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.input.form-nome::placeholder {
+  font-weight: 500;
+}
+
+.input.form-nome:hover {
+  border-color: var(--vidro-borda);
+}
+
+.input.form-nome:focus {
+  border-color: var(--accent-2);
 }
 
 .form-campos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   align-items: start;
-  gap: 12px;
+  gap: 14px 16px;
 }
 
 /* Campo que ocupa a linha inteira (ex.: dias da semana). */
@@ -53,90 +121,119 @@
 .form-campo {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
   min-width: 0;
 }
 
 .form-campo-rotulo {
   display: block;
-  font-size: 12px;
+  padding-left: 4px;
+  font-size: var(--fs-rotulo);
+  font-weight: 600;
   color: var(--texto-fraco);
 }
 
 /* Início + fim lado a lado (compromisso). */
 .form-campo.form-campo-horas {
   flex-direction: row;
-  gap: 8px;
+  gap: 10px;
 }
 
 .form-campo-horas > div {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
   flex: 1;
   min-width: 0;
 }
 
 .form-erro {
-  font-size: 12px;
+  padding-left: 4px;
+  font-size: 12.5px;
   color: #f87171;
 }
 
 /* Frase que explica o que vai acontecer ("Todo dia, a partir de hoje, até 30/11."). */
 .form-resumo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  padding: 8px 11px;
+  padding: 10px 14px;
   border-radius: var(--raio-sm);
   background: rgba(129, 140, 248, 0.08);
-  border: 1px solid rgba(129, 140, 248, 0.2);
-  font-size: 13px;
+  border: 1px solid rgba(129, 140, 248, 0.18);
+  font-size: 13.5px;
+  line-height: 1.4;
   color: #c7cbf9;
 }
 
+/* Botões no fim, à direita (Cancelar · Salvar), como num formulário comum. */
 .form-acoes {
   display: flex;
-  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.form-acoes .btn-primario.full {
+  width: auto;
+  min-width: 200px;
+  margin-top: 0;
+}
+
+.form-acoes .btn-secundario {
+  order: -1;
 }
 
 .btn-secundario.btn-pequeno {
-  padding: 4px 9px;
-  font-size: 12px;
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 12.5px;
 }
 
 /* ---------- lista em seções ---------- */
 .secoes-lista {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
 .secao-lista-cabecalho {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .secao-lista-titulo {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 2px 0;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
   border: none;
+  border-radius: var(--raio-pilula);
   background: none;
-  /* Rótulo do grupo (#24): igual ao "NOVO AFAZER", para não competir com
-     o título dos itens (antes os dois tinham ~14px em negrito). */
+  /* Rótulo do grupo (#24): em frase normal, menor que o título dos itens
+     e sem as MAIÚSCULAS espaçadas de antes. */
   color: var(--texto-fraco);
-  font-size: var(--fs-rotulo);
+  font-family: inherit;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   cursor: pointer;
+  transition:
+    background var(--transicao),
+    color var(--transicao);
+}
+
+.secao-lista-titulo:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--texto);
 }
 
 .secao-lista-seta {
-  color: var(--texto-fraco);
-  transition: transform 0.15s;
+  color: var(--texto-sutil);
+  transition: transform var(--transicao);
 }
 
 .secao-lista-seta.fechada {
@@ -144,12 +241,14 @@
 }
 
 .secao-lista-contagem {
-  padding: 0 7px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.07);
+  min-width: 22px;
+  padding: 1px 8px;
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--texto-fraco);
   font-size: 12px;
   font-weight: 600;
+  text-align: center;
 }
 
 .secao-lista-cabecalho > .btn-secundario {
@@ -161,28 +260,51 @@
   color: #f87171;
 }
 
-/* ---------- item ---------- */
+.secao-lista.secao-alerta .secao-lista-contagem {
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+}
+
+/* ---------- item ----------
+   A cor do item é uma pílula arredondada dentro da linha (::before), no
+   lugar da borda esquerda grossa e reta de antes. */
 .item-lista {
   --cor-item: #8b5cf6;
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px 10px 14px;
+  gap: 12px;
+  min-height: 60px;
+  padding: 11px 12px 11px 24px;
   border: 1px solid var(--vidro-borda);
-  border-left: 4px solid var(--cor-item);
-  border-radius: var(--raio-sm);
+  border-radius: var(--raio-md);
   /* Mesma coloração leve dos cards de cadeiras/rotinas (.card-cadeira::before). */
   background:
-    linear-gradient(155deg, color-mix(in srgb, var(--cor-item) 16%, transparent), transparent 65%), var(--vidro-grad),
+    linear-gradient(155deg, color-mix(in srgb, var(--cor-item) 15%, transparent), transparent 65%), var(--vidro-grad),
     var(--vidro-cor);
   backdrop-filter: var(--vidro-blur);
   -webkit-backdrop-filter: var(--vidro-blur);
-  transition: border-color 0.15s;
+  transition:
+    border-color var(--transicao),
+    transform var(--transicao),
+    box-shadow var(--transicao);
+}
+
+.item-lista::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-item);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cor-item) 55%, transparent);
 }
 
 .item-lista:hover {
-  border-color: color-mix(in srgb, var(--cor-item) 45%, var(--vidro-borda-forte));
-  border-left-color: var(--cor-item);
+  border-color: color-mix(in srgb, var(--cor-item) 40%, var(--vidro-borda-forte));
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 
 .item-lista.feito,
@@ -208,14 +330,14 @@
 .item-lista-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
-  margin-top: 4px;
+  gap: 5px 6px;
+  margin-top: 5px;
 }
 
 .item-lista-hora {
   flex-shrink: 0;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 13.5px;
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
   color: var(--texto);
 }
@@ -224,19 +346,19 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 7px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
+  padding: 2px 9px;
+  border-radius: var(--raio-pilula);
+  background: rgba(255, 255, 255, 0.06);
   color: var(--texto-fraco);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .chip-meta.hoje {
-  background: rgba(16, 185, 129, 0.14);
+  background: rgba(16, 185, 129, 0.15);
   color: #34d399;
 }
 
 .chip-meta.atrasado {
-  background: rgba(248, 113, 113, 0.14);
+  background: rgba(248, 113, 113, 0.15);
   color: #f87171;
 }

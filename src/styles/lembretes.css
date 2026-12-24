@@ -4,7 +4,7 @@
 .seletor-lembretes {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .seletor-lembretes .form-campo-rotulo {
@@ -31,9 +31,11 @@
   background: rgba(20, 22, 27, 0.6);
   border: 1px solid var(--vidro-borda);
   color: var(--texto-fraco);
-  border-radius: 14px;
-  padding: 4px 10px;
-  font-size: 12px;
+  border-radius: var(--raio-pilula);
+  min-height: 32px;
+  padding: 5px 13px;
+  font-family: inherit;
+  font-size: 12.5px;
   cursor: pointer;
   transition:
     border-color 0.15s,

@@ -2,10 +2,11 @@
    TUDO que é específico de telas pequenas (<= 860px) mora aqui, num único
    @media, para não espalhar responsividade pelos outros arquivos e ficar
    fácil de auditar o que muda no mobile. Os componentes escondidos por
-   padrão no desktop (botão hambúrguer, scrim do menu) ficam declarados
+   padrão no desktop (barra inferior, scrim do menu) ficam declarados
    fora do @media para existirem sempre no DOM, só ocultos via display:none. */
 
-.mobile-menu-btn {
+/* Barra de navegação inferior (Sidebar.jsx): só existe no celular. */
+.barra-inferior {
   display: none;
 }
 
@@ -28,24 +29,70 @@
     overflow: visible;
   }
 
-  /* ---------- botão hambúrguer + fundo escurecido ---------- */
-  .mobile-menu-btn {
+  /* ---------- barra de navegação inferior ----------
+     Fica acima do conteúdo (z 45), abaixo do drawer (50), do menu (55),
+     da tela da cadeira (70), do toast (90) e dos modais (100). */
+  .barra-inferior {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px;
+    border-radius: var(--raio-xl);
+    border: 1px solid var(--vidro-borda-forte);
+    background: var(--vidro-grad), rgba(18, 20, 26, 0.86);
+    backdrop-filter: var(--vidro-blur);
+    -webkit-backdrop-filter: var(--vidro-blur);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+  }
+
+  .barra-inferior-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 4px 2px 5px;
+    border: none;
+    border-radius: var(--raio-lg);
+    background: transparent;
+    color: var(--texto-sutil);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color var(--transicao);
+  }
+
+  /* Ícone dentro de uma pílula que acende na tela atual. */
+  .barra-inferior-icone {
     display: flex;
     align-items: center;
     justify-content: center;
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    border: 1px solid var(--vidro-borda);
-    background: var(--vidro-grad), rgba(20, 22, 27, 0.85);
-    backdrop-filter: var(--vidro-blur);
-    -webkit-backdrop-filter: var(--vidro-blur);
-    color: var(--texto);
-    z-index: 60;
-    box-shadow: var(--vidro-sombra);
+    width: 52px;
+    height: 30px;
+    border-radius: var(--raio-pilula);
+    transition:
+      background var(--transicao),
+      box-shadow var(--transicao);
+  }
+
+  .barra-inferior-btn.ativo {
+    color: #fff;
+  }
+
+  .barra-inferior-btn.ativo .barra-inferior-icone {
+    background: var(--accent-grad);
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+  }
+
+  .barra-inferior-btn:focus-visible {
+    outline-offset: -2px;
+    border-radius: var(--raio-lg);
   }
 
   .sidebar-scrim {
@@ -77,23 +124,22 @@
     transform: translateX(0);
   }
 
-  /* Libera espaço no topo para o botão hambúrguer (que fica por cima,
-     z-index maior) não cobrir o título "Minha agenda" nem o primeiro item */
   .sidebar-header {
-    padding-top: 52px;
+    padding-top: calc(8px + env(safe-area-inset-top));
   }
 
   .status-footer {
     margin-top: auto;
-    padding-bottom: 24px; /* Garante espaço extra no final da tela do celular */
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
     flex-shrink: 0;
   }
 
   /* ---------- conteúdo principal ocupa a tela toda ---------- */
+  /* Embaixo: espaço para a barra de navegação não cobrir o fim da lista. */
   .main {
     width: 100%;
     max-width: 100%;
-    padding: 66px 16px 24px;
+    padding: calc(22px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom));
     margin: 0;
   }
 
@@ -110,14 +156,19 @@
   }
 
   /* ---------- painel lateral (drawer) ---------- */
-  .painel-lateral {
-    width: 100%;
+  .overlay {
+    padding: 0;
   }
 
-  /* Empurra o conteúdo do painel para baixo do botão hambúrguer fixo,
-     que cobria o título/nome do item sendo editado */
+  .painel-lateral {
+    width: 100%;
+    border: none;
+    border-radius: 0;
+    padding: calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+  }
+
   .painel-header {
-    margin-top: 52px;
+    margin-top: env(safe-area-inset-top);
   }
 
   /* Vigência da cadeira (#19): um campo por linha, input ocupa o resto. */
@@ -136,7 +187,28 @@
   }
 
   .form-card {
-    padding: 14px;
+    padding: 16px;
+    border-radius: var(--raio-md);
+  }
+
+  .form-card.compacto {
+    padding: 6px;
+  }
+
+  /* Bolinhas de cor: as 10 sugestões cabem numa linha. */
+  .seletor-cor-sugestoes {
+    gap: 6px;
+  }
+
+  .seletor-cor-sugestao {
+    width: 26px;
+    height: 26px;
+  }
+
+  /* No celular o botão de salvar ocupa a linha (alvo de toque maior). */
+  .form-acoes .btn-primario.full {
+    flex: 1;
+    min-width: 0;
   }
 
   /* Popover do seletor de data: largura da tela menos as margens. */
@@ -146,7 +218,11 @@
 
   .item-lista {
     gap: 8px;
-    padding: 10px 10px 10px 12px;
+    padding: 10px 8px 10px 22px;
+  }
+
+  .item-lista::before {
+    left: 8px;
   }
 
   /* Certificados: título e "+" na 1ª linha, busca + filtro embaixo. */
@@ -224,7 +300,7 @@
     /* A grade rola dentro da própria caixa (como no Google Agenda), para a
        linha dos dias e a coluna das horas ficarem fixas com zoom. No fim
        da grade a rolagem passa para a página (overscroll-y não é contido). */
-    max-height: max(360px, calc(100dvh - 190px));
+    max-height: max(360px, calc(100dvh - 230px));
     overflow-y: auto;
   }
 
@@ -277,7 +353,8 @@
   .agenda-girada {
     container-type: size;
     position: relative;
-    height: max(460px, calc(100dvh - 186px));
+    /* Desconta o título, os filtros e a barra de navegação inferior. */
+    height: max(460px, calc(100dvh - 228px));
   }
 
   .agenda-girada .agenda-wrap {
@@ -344,7 +421,7 @@
   /* ---------- calendário (visão geral) ---------- */
   .calendario-celula {
     min-height: 50px;
-    border-radius: 10px;
+    border-radius: var(--raio-sm);
   }
 
   .titulo-pagina {
@@ -365,15 +442,42 @@
     font-size: 19px;
   }
 
-  /* Diálogos (#17) e toast (#18): botões ocupam a largura toda (alvo de
-     toque maior) e o toast fica acima da barra de gestos do iOS. */
+  /* Diálogos (#17) viram "folha" que sobe da borda de baixo (ao alcance do
+     polegar), com a alça no topo; botões ocupam a largura toda (alvo de
+     toque maior) e o toast fica acima da barra de navegação. */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal,
+  .modal.modal-largo {
+    max-width: none;
+    max-height: 92dvh;
+    padding: 10px 18px calc(20px + env(safe-area-inset-bottom));
+    border-radius: var(--raio-xl) var(--raio-xl) 0 0;
+    border-bottom: none;
+    animation: folha-subir 0.24s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .modal::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 0 auto 14px;
+    border-radius: var(--raio-pilula);
+    background: rgba(255, 255, 255, 0.2);
+  }
+
   .modal-acoes > button {
     flex: 1;
     justify-content: center;
   }
 
+  /* Toast logo acima da barra de navegação inferior. */
   .toast {
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(86px + env(safe-area-inset-bottom));
     width: calc(100vw - 32px);
   }
 
@@ -414,6 +518,7 @@
     width: 100%;
     gap: 4px;
     margin: 12px 0 10px;
+    border-radius: var(--raio-lg);
   }
 
   .tela-cadeira-aba {
@@ -500,7 +605,8 @@
   }
 
   .tp-novo-modulo {
-    padding: 8px 10px;
+    min-height: 38px;
+    padding: 8px 12px;
   }
 
   .tp-novo-modulo-texto {
@@ -512,7 +618,8 @@
   }
 
   .tp-barra .btn-primario {
-    padding: 8px 12px;
+    min-height: 38px;
+    padding: 8px 14px;
     font-size: 13px;
   }
 }

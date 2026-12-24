@@ -3,24 +3,49 @@
    (repetição "Dias específicos") e o check. O card do formulário e a lista
    em seções são compartilhados com Compromissos (listas.css). */
 
+/* Urgência como controle segmentado: bateria + nome (Baixa/Média/Alta). */
 .urgencia-picker {
-  display: flex;
-  gap: 6px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
   align-items: center;
+  align-self: flex-start;
+  padding: 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--campo-fundo);
+  border: 1px solid var(--vidro-borda);
 }
 
 .urgencia-opcao {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--vidro-borda);
-  border-radius: var(--raio-sm);
-  padding: 7px 10px;
-  cursor: pointer;
+  --cor-urgencia: #f5a623;
   display: flex;
   align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 14px 6px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: var(--texto-fraco);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transicao),
+    border-color var(--transicao),
+    color var(--transicao);
+}
+
+.urgencia-opcao:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--texto);
 }
 
 .urgencia-opcao.ativa {
-  background: rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--cor-urgencia) 16%, transparent);
+  border-color: color-mix(in srgb, var(--cor-urgencia) 55%, transparent);
+  color: #fff;
 }
 
 .urgencia-bateria {
@@ -39,13 +64,13 @@
 /* ---------- seletor de "dias específicos" (rotina) ---------- */
 .dias-semana-picker {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .dia-semana-bolinha {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border-radius: 50%;
   border: 1px solid var(--vidro-borda);
@@ -76,11 +101,12 @@
   transform: scale(1.04);
 }
 
+/* Check redondo (como uma lista de lembretes), que "enche" ao marcar. */
 .check-btn {
-  width: 21px;
-  height: 21px;
-  border-radius: 6px;
-  border: 1.5px solid #3a3c44;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #3a3c44;
   background: transparent;
   color: #fff;
   display: flex;
@@ -88,11 +114,28 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  transition:
+    background var(--transicao),
+    border-color var(--transicao),
+    transform 0.12s;
+}
+
+.check-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.check-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.check-btn:focus-visible {
+  border-radius: 50%;
 }
 
 .check-btn.marcado {
   background: #10b981;
   border-color: #10b981;
+  box-shadow: 0 2px 10px rgba(16, 185, 129, 0.4);
 }
 
 /* Aula concluída como FALTA (#34): ✗ vermelho no lugar do ✓ verde. */

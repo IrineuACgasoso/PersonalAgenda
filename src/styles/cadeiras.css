@@ -9,8 +9,8 @@
 
 .grid-cadeiras {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
 }
 
 .card-cadeira {
@@ -20,14 +20,14 @@
   backdrop-filter: var(--vidro-blur);
   -webkit-backdrop-filter: var(--vidro-blur);
   border: 1px solid var(--vidro-borda);
-  border-radius: var(--raio-md);
+  border-radius: var(--raio-lg);
   overflow: hidden;
   cursor: pointer;
   box-shadow: var(--vidro-sombra);
   transition:
-    transform 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    transform var(--transicao),
+    border-color var(--transicao),
+    box-shadow var(--transicao);
 }
 
 .card-cadeira::before {
@@ -46,14 +46,18 @@
     0 0 0 1px color-mix(in srgb, var(--cor-card) 25%, transparent);
 }
 
+/* Cor do card: pílula curta no topo (antes uma faixa reta de ponta a ponta). */
 .card-faixa {
-  height: 4px;
+  width: 40px;
+  height: 5px;
+  margin: 12px 0 0 18px;
+  border-radius: var(--raio-pilula);
   position: relative;
   z-index: 1;
 }
 
 .card-body {
-  padding: 13px 15px;
+  padding: 10px 18px 16px;
   position: relative;
   z-index: 1;
 }
@@ -109,8 +113,8 @@
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  padding: 7px 10px;
-  border-radius: 9px;
+  padding: 8px 12px;
+  border-radius: var(--raio-sm);
   border: 1px solid rgba(var(--cor-rgb), 0.35);
   background: rgba(var(--cor-rgb), 0.1);
   color: var(--texto);
@@ -281,7 +285,7 @@
 .botao-agenda-periodo {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
+  border-radius: var(--raio-sm);
   border: 1px solid var(--vidro-borda);
 }
 

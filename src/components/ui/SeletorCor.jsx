@@ -4,9 +4,25 @@ import { criarConfirmacaoAdiada } from "../../utils/confirmacaoAdiada";
 
 const HEX_VALIDO = /^#([0-9a-fA-F]{6})$/;
 
+// Atalhos de um toque (tons da paleta do app). A roda de cores e o campo
+// hex continuam ao lado para qualquer outra cor.
+const CORES_SUGERIDAS = [
+  "#6366f1",
+  "#8b5cf6",
+  "#ec4899",
+  "#ef4444",
+  "#ff8800",
+  "#f59e0b",
+  "#10b981",
+  "#14b8a6",
+  "#3b82f6",
+  "#666666",
+];
+
 /**
- * Seletor de cor livre: um color-picker nativo (roda de cores do sistema)
- * acoplado a um campo de texto para digitar/colar o hexadecimal direto.
+ * Seletor de cor: bolinhas com cores sugeridas (um toque escolhe), mais um
+ * color-picker nativo (roda de cores do sistema) acoplado a um campo de
+ * texto para digitar/colar o hexadecimal direto.
  * Sempre controlado por `valor` (hex de 6 dígitos, ex: "#6366f1").
  *
  * #41: arrastando na roda de cores, o navegador dispara um evento a cada
@@ -63,12 +79,26 @@ export default function SeletorCor({ valor, onChange, label, adiarMs = 400 }) {
 
   return (
     <div className="seletor-cor">
-      {label && (
-        <span className="subtle" style={{ fontSize: 12, display: "block", marginBottom: 6 }}>
-          {label}
-        </span>
-      )}
+      {label && <span className="form-campo-rotulo seletor-cor-rotulo">{label}</span>}
       <div className="seletor-cor-linha">
+        <div className="seletor-cor-sugestoes" role="radiogroup" aria-label="Cores sugeridas">
+          {CORES_SUGERIDAS.map((c) => {
+            const marcada = (HEX_VALIDO.test(texto) ? texto : valor || "").toLowerCase() === c;
+            return (
+              <button
+                key={c}
+                type="button"
+                role="radio"
+                aria-checked={marcada}
+                aria-label={`Cor ${c}`}
+                title={c}
+                className={`seletor-cor-sugestao${marcada ? " marcada" : ""}`}
+                style={{ "--cor": c }}
+                onClick={() => aplicarTexto(c, true)}
+              />
+            );
+          })}
+        </div>
         <input
           ref={swatchRef}
           type="color"

@@ -60,6 +60,7 @@ Marcação: `[ ]` aberto · `[~]` em andamento · `[x]` feito (manter 1–2 sess
 ### Fase 6 — Visual e performance
 - [x] **#24 Melhora na qualidade de exibição** (2026-11-20). Células do calendário sem inline (pixel-idêntico); título da aba "Minha Agenda"; contraste (`--texto-fraco` mais claro + `--texto-sutil` no lugar dos cinzas soltos, ≥ 4,5:1 com teste); escala tipográfica (`--fs-*`; grupos das listas em MAIÚSCULAS); **Agenda da semana**: semana inteira na largura do celular + zoom (pinça, Ctrl+roda, − 100% +), dias/horas fixos ao rolar. _2026-11-21:_ no celular em pé a grade passou a ser **deitada** (girar o aparelho), sem zoom; zoom fica no desktop.
 - [x] **#25 Bundle** (2026-11-20). Chunks estáveis `firebase` (757 kB) · `react` · `vendor` + app (~125 kB); `messaging` continua sob demanda. Lazy load do Firestore/Auth **descartado** (são necessários na abertura offline-first; mexeria no `usePersistedData`). O build aborta se houver ciclo entre chunks (`vite.chunks.js`).
+- [x] **#61 Modernização do visual** (2026-12-24). Mesma paleta; formas arredondadas (tokens `--raio-*`), campos/botões em pílula com 44px, barra de navegação inferior no celular, formulários compactos que abrem ao tocar, seletor de urgência com nomes, cores sugeridas, modais como folha no celular. Ver `log.md` (33).
 - [x] **#46 "Próximas datas importantes"** (2026-11-20). Futuras primeiro (↑); as que passaram vão para "Anteriores" (recolhida, mais recente primeiro). `datasImportantes` (`utils/cadeiras.js`).
 
 ### Bugs achados depois das fases

@@ -54,8 +54,12 @@
 | Zoom da Agenda (pinça, Ctrl+roda, − 100% +; só desktop/paisagem) | `src/hooks/useZoomAgenda.js` (listeners nativos não passivos, foco sob os dedos, salva em `ZOOM_AGENDA_KEY`) + puro em `src/utils/zoomAgenda.js`; CSS via `--agenda-zoom` |
 | Cores de texto e escala tipográfica (#24) | tokens em `src/styles/base.css` (`--texto`, `--texto-fraco`, `--texto-sutil`, `--fs-*`); teste de contraste em `integridade.test.js` |
 | Menu lateral, backup, login, indicador de status | `src/components/Sidebar.jsx` + `src/styles/sidebar.css` |
+| Barra de navegação inferior do celular (Hoje · Calendário · Agenda · Afazeres · Menu) | `ABAS_BARRA` em `Sidebar.jsx` ("Menu" abre a sidebar deslizante; substituiu o botão ☰); CSS `.barra-inferior*` em `mobile.css` (z 45) |
+| Formas, campos e botões (raios, altura de toque, foco, pílulas) | tokens em `src/styles/base.css` (`--raio-xs…xl`, `--raio-pilula`, `--altura-campo`, `--anel-foco`, `--accent-grad`, `--transicao`); `color-scheme: dark` deixa date/time/select nativos escuros |
+| Formulário de afazer/compromisso (compacto até tocar no nome) | estado `aberto` em `FormularioAfazer` / `FormularioCompromisso`; CSS `.form-card.compacto`, `.input.form-nome`, `.form-acoes` em `listas.css` |
 | Backup na nuvem (snapshots a cada 3h) | `src/hooks/useCloudBackup.js`; decisões puras (quando fazer, rotação) em `src/utils/backupNuvem.js` |
-| Seletor de cor (prévia local, grava ao soltar/fechar) | `src/components/ui/SeletorCor.jsx` + `src/utils/confirmacaoAdiada.js` |
+| Seletor de cor (bolinhas sugeridas + roda + hex; prévia local, grava ao soltar/fechar) | `src/components/ui/SeletorCor.jsx` (`CORES_SUGERIDAS`) + `src/utils/confirmacaoAdiada.js`; CSS `.seletor-cor-*` em `painel.css` |
+| Seletor de urgência (Baixa · Média · Alta, segmentado) | `src/components/ui/SeletorUrgencia.jsx` (afazer e ideia); CSS `.urgencia-picker`/`.urgencia-opcao` em `afazeres.css` |
 | Exportar/importar `.json`, restaurar da nuvem | `src/App.jsx` → `exportarBackup`, `importarBackup`, `abrirRestaurarNuvem`/`restaurarBackupNuvem`; lista em `src/components/ui/ModalRestaurarNuvem.jsx` |
 | Aviso/confirmação/toast (nada de `alert/confirm/prompt`) | `useDialogos()` (`src/hooks/useDialogos.js`) → `avisar`, `confirmar`, `notificar`; provider + casca `Modal` em `src/components/ui/Dialogos.jsx`; fila/dedupe e textos em `src/utils/dialogos.js`; CSS em `src/styles/modal.css` |
 | Aviso quando o `persist()` recusa (#44) | `src/App.jsx` → `gravar()` + `mensagemDeRecusa` (`utils/dialogos.js`) |
@@ -326,7 +330,7 @@ UFPE/
     │   ├── desfazer.js           reinserirPorId, reinserirVarios, separarRemovidos (#18)
     │   └── id.js                 uid() — crypto.randomUUID (#29); sem contexto seguro, 16 chars aleatórios
     ├── components/
-    │   ├── Sidebar.jsx           Nav (Cadeiras, Rotinas, Compromissos, Afazeres, Certificados, Currículo, Projetos · Visão geral: Hoje, Calendário geral, Agenda da semana), Backup
+    │   ├── Sidebar.jsx           Barra inferior do celular (ABAS_BARRA + Menu) · Nav (Cadeiras, Rotinas, Compromissos, Afazeres, Certificados, Currículo, Projetos · Visão geral: Hoje, Calendário geral, Agenda da semana), Backup
     │   │                         (exportar/importar/restaurar nuvem), conta/login, status de sync. Menu deslizante no mobile
     │   ├── VisaoHoje.jsx         Tela inicial (#31): aviso de atrasados (abre o calendário no dia) + < data > + ListaDoDia do dia (sem filtros, sem arrasto); botão "Hoje" volta
     │   ├── VisaoGeral.jsx        Calendário geral: filtros, calendário e, EMBAIXO, a ListaDoDia "Eventos em DD/MM";
@@ -359,6 +363,7 @@ UFPE/
     │   │   └── AbaNotas.jsx      #35: resumo (média, quanto precisa, final) + árvore de notas/grupos editável
     │   └── ui/
     │       ├── BarraUrgencia.jsx   "Bateria" de 3 segmentos
+    │       ├── SeletorUrgencia.jsx Controle segmentado Baixa · Média · Alta (bateria + nome), radiogroup
     │       ├── CampoNumero.jsx     Número com vírgula que grava no blur/Enter (vazio = undefined)
     │       ├── ListaDoDia.jsx      Lista de um dia (Hoje e calendário): ordem/textos de projecao.js, check, lixeira, "+", marcos, arrasto opcional
     │       ├── CarregandoPainel.jsx Tela de loading (capacete + órbitas CSS)
@@ -374,7 +379,7 @@ UFPE/
     │       ├── SeletorData.jsx     Seletor de data próprio: popover do mês, `permitidas(ini, fim) → Set`, minimo/maximo, marcada, limpavel
     │       ├── SecaoLista.jsx      Seção recolhível com contagem e ação no cabeçalho (abas Afazeres/Compromissos)
     │       ├── ResumoCadeira.jsx   Caixas "Próx. aula"/"Próx. avaliações" (cor da cadeira; vazia = tracejada compacta; até 3 avaliações no card, 5 no drawer, + "+N") · barra da vigência + % (#21)
-    │       ├── SeletorCor.jsx      Color picker nativo + campo hex; arrastar só muda a prévia, onChange no `change`/blur/400ms
+    │       ├── SeletorCor.jsx      Bolinhas de cores sugeridas + color picker nativo + campo hex; arrastar só muda a prévia, onChange no `change`/blur/400ms
     │       │                       (`adiarMs={0}` p/ estado local; drawers passam `key` = id do item)
     │       ├── MiniAgenda.jsx      Mini agenda da semana (blocos com cor própria, sáb/dom só se usados, conflitos lado a lado) — AbaGeral e TelaAgendaPeriodo
     │       └── SeletorPeriodo.jsx  Título-dropdown: trocar/criar/renomear/excluir período
