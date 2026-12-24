@@ -5,6 +5,13 @@
 
 ---
 
+## 2026-12-24 (34) — Hoje: seta ">" encostava no "+"
+- **Pedido:** no celular, o "+" e a seta ">" da Hoje estavam sobrepostos; dar distância.
+- **Causa:** desde a sessão 33 as setas têm 36px com fundo; o "+" é absoluto no canto e a data tinha largura fixa (220px), então a seta passava por baixo do "+" (~9px em 390px).
+- **Correção (só CSS):** o cabeçalho da Hoje reserva 48px dos **dois** lados (36px do "+" + 12px de folga; simétrico para a data seguir no centro) e a data pode encolher (`flex: 0 1 260px`). No celular o título é 15px (em 390px até "Segunda, 30 de setembro" cabe numa linha) e, em tela mais estreita, quebra em duas linhas em vez de cortar o mês. `hoje.css`, `mobile.css`.
+- **Verificado no navegador** (Chrome headless, build de produção, 1280/390/360/320px): folga de 12px entre ">" e "+" em todas, título sem corte, sem rolagem lateral. `npm run check` ✅ (620 testes).
+- **➡ Próximo:** usuário conferir no celular. Segue aberto o #57.
+
 ## 2026-12-24 (33) — Modernização do visual, #61 (mesma paleta)
 - **Pedido:** modernizar o visual inteiro sem sair da paleta; mais amigável e fácil de navegar, formas mais naturais e, principalmente, formulários mais naturais.
 - **Base (`base.css`):** tokens novos de forma (`--raio-xs` 10 · `sm` 14 · `md` 18 · `lg` 22 · `xl` 28 · `--raio-pilula`), `--altura-campo` 44px, `--anel-foco` (halo índigo no foco), `--accent-grad`, `--transicao`; `color-scheme: dark` (date/time/select nativos escuros); select com seta própria; botões primário/secundário/perigo em pílula; rolagem fina; `prefers-reduced-motion`. Raios fixos de todos os CSS (6–14px) trocados pelos tokens. Paleta e tokens de texto intactos (teste de contraste segue verde).

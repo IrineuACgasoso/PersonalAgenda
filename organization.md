@@ -403,7 +403,7 @@ UFPE/
         ├── curriculo.css       Duas colunas, módulos, revisão, página da prévia, formulário
         ├── projetos.css        Lista de projetos, formulários, peças da tela do projeto (link, módulos, barra, ideias)
         ├── calendario.css      filtro-chip, cabeçalho e grid do calendário, células (estados hoje/selecionada/avaliação/arrasto, #24), pontos, marcadores, menu "+", .detalhe-dia (lista do dia, sem altura fixa)
-        ├── hoje.css            Cabeçalho < data > da tela Hoje (.hoje-nav centralizada, largura fixa; "+" absoluto à direita), atalho "Hoje" na linha do título (.hoje-header, absoluto + padding reservado), menu do + abre para dentro, aviso de atrasados (.aviso-atrasados)
+        ├── hoje.css            Cabeçalho < data > da tela Hoje (.hoje-nav centralizada; "+" absoluto à direita com 48px reservados dos dois lados; a data encolhe se faltar espaço), atalho "Hoje" na linha do título (.hoje-header, absoluto + padding reservado), menu do + abre para dentro, aviso de atrasados (.aviso-atrasados)
         ├── modal.css           .modal-overlay/.modal (z 100), .btn-perigo, lista de restaurar, .toast (z 90) + .toast-progresso (barra de tempo do Desfazer)
         └── mobile.css          Todas as regras ≤860px
 ```

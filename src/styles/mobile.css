@@ -428,14 +428,18 @@
     font-size: 22px;
   }
 
-  /* Tela Hoje: a data ocupa o meio entre "<" e ">" com largura fixa
-     (390px − margens − setas − "+"), para as setas não se moverem. */
+  /* Tela Hoje: a data ocupa o meio entre "<" e ">" com largura que não
+     depende do texto (as setas não se movem ao trocar de dia); em tela
+     estreita ela encolhe para caber entre as folgas do "+" (hoje.css). */
   .hoje-nav-data {
     flex-basis: 220px;
   }
 
+  /* 15px: em 390px até "Segunda, 30 de setembro" cabe numa linha. Em tela
+     mais estreita o título quebra em duas linhas em vez de cortar o mês. */
   .hoje-nav-data .titulo-secao {
-    font-size: 16px;
+    font-size: 15px;
+    white-space: normal;
   }
 
   .periodo-seletor-nome {

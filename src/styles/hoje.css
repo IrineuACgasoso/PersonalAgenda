@@ -5,8 +5,13 @@
    direito por cima (absoluto), sem empurrar o centro. Posições fixas: a data
    tem largura própria (não depende do texto) e nada entra nesta linha ao
    sair de hoje — o atalho "Hoje" fica na linha do título (.hoje-header). */
+/* O padding (dos DOIS lados, para o centro não sair do meio) reserva o lugar
+   do "+" (36px) + uma folga: sem ele a seta ">" ficava embaixo do "+" no
+   celular, depois que as setas ganharam fundo de 36px. Se faltar espaço,
+   quem encolhe é a data (com reticências), nunca as setas. */
 .detalhe-dia-cabecalho:has(.hoje-nav) {
   position: relative;
+  padding: 0 48px;
 }
 
 .hoje-nav {
@@ -33,7 +38,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex: 0 0 260px;
+  flex: 0 1 260px;
   min-width: 0;
   text-align: center;
 }
