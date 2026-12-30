@@ -5,6 +5,11 @@
 
 ---
 
+## 2026-12-30 (37) — Logo com a imagem do usuário
+- **Pedido:** trocar o ícone da agenda (sessão 35) pela imagem que o usuário colocou em `public/`.
+- **Como:** original em `assets/logo-original.png` (fora do deploy); dele saem `icon-*`, `favicon-96x96` e `favicon.ico` (transparentes) e `web-app-manifest-*` (maskable, arte a 88% para caber na área segura) e `apple-touch-icon` (fundo escuro opaco). `favicon.svg` removido (teria prioridade na aba).
+- **Verificado:** ícones conferidos em imagem, inclusive com recorte circular; lint, testes e build ✅. **Não testado:** celular de verdade. Ícone já instalado pode exigir reinstalar o app.
+
 ## 2026-12-30 (36) — Abertura com a imagem do usuário
 - **Pedido:** trocar o capacete desenhado na sessão 35 pela imagem que o usuário colocou em `public/`. Entendido como a **abertura**; a logo (agenda + anel) não mudou.
 - **Como:** original (1024px, 1,2 MB) movido para `assets/abertura-original.png` (fora do deploy/precache); o app usa `public/abertura.webp` (800px). `webp` entrou no `globPatterns` para abrir offline. Barra no visor da imagem; anéis, ondas e faíscas mantidos.

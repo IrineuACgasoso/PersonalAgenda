@@ -216,7 +216,7 @@ UFPE/
 │                                  sem alert/confirm/prompt nativos (#17), check roda o lint (#16)
 ├── public/
 │   ├── abertura.webp             Arte da tela de loading (reduzida de assets/abertura-original.png)
-│   └── icon-192/512.png, web-app-manifest-192/512.png (maskable; o 512 é o do manifest), favicon.*, apple-touch-icon.png. Fonte da logo: favicon.svg (os PNG/ICO saem dele)
+│   └── icon-192/512.png, web-app-manifest-192/512.png (maskable; o 512 é o do manifest), favicon.*, apple-touch-icon.png. Fonte da logo: assets/logo-original.png (os PNG/ICO saem dele)
 └── src/
     ├── main.jsx         Monta <DialogosProvider><App/></DialogosProvider> em StrictMode e importa styles/app.css
     ├── App.jsx          Raiz: estado de UI (aba, drawer aberto, modal período, gatilho novo afazer),
