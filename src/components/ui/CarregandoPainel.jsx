@@ -1,14 +1,11 @@
 // src/components/ui/CarregandoPainel.jsx
 
-// Silhueta externa: usada no brilho, no contorno e no traço de luz que a percorre.
-const CASCO = "M120 34C164 34 188 66 188 108L182 150L154 190L120 206L86 190L58 150L52 108C52 66 76 34 120 34Z";
-const VISOR = "M68 102L120 116L172 102L166 142L134 166H106L74 142Z";
-
 /**
  * Tela de "boot" exibida enquanto os dados do app ainda não carregaram
- * (ver App.jsx, enquanto `data` é null). Só SVG + CSS, sem imagem: o contorno
- * neon de um capacete futurista (desenho próprio) se traça sozinho, com a
- * barra de carregamento dentro do visor e anéis, ondas e faíscas ao redor.
+ * (ver App.jsx, enquanto `data` é null). A arte é a imagem do usuário
+ * (public/abertura.webp, reduzida de assets/abertura-original.png); por cima
+ * vêm, em SVG + CSS, a barra de carregamento dentro do visor e anéis, ondas e
+ * faíscas ao redor.
  *
  * A barra é indeterminada: não há porcentagem real da carga, então ela
  * desacelera perto do fim (nunca completa) e o reflexo segue passando.
@@ -23,11 +20,8 @@ export default function CarregandoPainel({ texto = "Carregando seu painel..." })
               <stop offset="0" stopColor="#22d3ee" />
               <stop offset="1" stopColor="#39ff88" />
             </linearGradient>
-            <clipPath id="boot-visor">
-              <path d={VISOR} />
-            </clipPath>
             <clipPath id="boot-trilho">
-              <rect x="86" y="129" width="68" height="10" rx="5" />
+              <rect x="104" y="120" width="32" height="5" rx="2.5" />
             </clipPath>
           </defs>
 
@@ -46,23 +40,11 @@ export default function CarregandoPainel({ texto = "Carregando seu painel..." })
           </g>
 
           <g className="boot-capacete">
-            <path className="boot-halo" d={CASCO} />
-            <path className="boot-linha" pathLength="1" d={CASCO} />
-            <path className="boot-linha" pathLength="1" d="M187 94L208 56L205 130L184 142" />
-            <path className="boot-linha" pathLength="1" d="M53 94L32 56L35 130L56 142" />
-            <path className="boot-linha" pathLength="1" d={VISOR} />
-            <path className="boot-linha boot-fina" pathLength="1" d="M72 86C84 62 100 52 120 52S156 62 168 86" />
-            <path className="boot-linha boot-fina" pathLength="1" d="M120 72L128 82L120 92L112 82Z" />
-            <path className="boot-linha boot-fina" pathLength="1" d="M102 180L120 189L138 180" />
-            <path className="boot-corrente" pathLength="1" d={CASCO} />
-
-            <g clipPath="url(#boot-visor)">
-              <rect className="boot-varredura" x="66" y="100" width="108" height="3" />
-            </g>
-            <rect className="boot-trilho" x="84" y="127" width="72" height="14" rx="7" />
+            <image className="boot-arte" href="/abertura.webp" x="-12" y="-12" width="264" height="264" />
+            <rect className="boot-trilho" x="103" y="119" width="34" height="7" rx="3.5" />
             <g clipPath="url(#boot-trilho)">
-              <rect className="boot-barra" x="86" y="129" width="68" height="10" />
-              <rect className="boot-reflexo" x="66" y="129" width="16" height="10" />
+              <rect className="boot-barra" x="104" y="120" width="32" height="5" />
+              <rect className="boot-reflexo" x="94" y="120" width="8" height="5" />
             </g>
           </g>
         </svg>

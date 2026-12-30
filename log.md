@@ -5,6 +5,11 @@
 
 ---
 
+## 2026-12-30 (36) — Abertura com a imagem do usuário
+- **Pedido:** trocar o capacete desenhado na sessão 35 pela imagem que o usuário colocou em `public/`. Entendido como a **abertura**; a logo (agenda + anel) não mudou.
+- **Como:** original (1024px, 1,2 MB) movido para `assets/abertura-original.png` (fora do deploy/precache); o app usa `public/abertura.webp` (800px). `webp` entrou no `globPatterns` para abrir offline. Barra no visor da imagem; anéis, ondas e faíscas mantidos.
+- **Verificado:** abertura no Chrome headless (390px e 600px); lint, testes e build ✅. **Não testado:** celular de verdade.
+
 ## 2026-12-30 (35) — Logo e abertura novas, #62
 - **Pedido:** abertura só com o contorno neon de um capacete, barra de carregamento dentro e efeitos ao redor, sem imagem; logo = agenda de energia cercada por um anel dourado.
 - **Decisão:** o pedido citava o capacete do Master Chief (design protegido); foi feito um capacete futurista **original**.

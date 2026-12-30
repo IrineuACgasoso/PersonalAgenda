@@ -406,8 +406,8 @@
   text-transform: lowercase;
 }
 
-/* Abertura: contorno neon de um capacete, com a barra dentro do visor.
-   Tudo em SVG (CarregandoPainel.jsx), sem imagem. */
+/* Abertura: imagem (public/abertura.webp) com a barra dentro do visor e
+   efeitos em SVG ao redor (CarregandoPainel.jsx). */
 .painel-carregando {
   --neon: #39ff88;
   display: flex;
@@ -418,7 +418,7 @@
 }
 
 .boot {
-  width: min(280px, 76vw);
+  width: min(340px, 82vw);
   height: auto;
   overflow: visible;
   fill: none;
@@ -434,49 +434,17 @@
   animation: boot-flutuar 3.6s ease-in-out infinite;
 }
 
-/* brilho borrado atrás do contorno, "respirando" */
-.boot-halo {
-  stroke: var(--neon);
-  stroke-width: 9;
-  fill: rgba(57, 255, 136, 0.06);
-  filter: blur(9px);
-  animation: boot-respirar 2.4s ease-in-out infinite;
-}
-
-.boot-linha {
-  stroke: var(--neon);
-  stroke-width: 3;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  filter: drop-shadow(0 0 3px rgba(57, 255, 136, 0.8));
-  animation: boot-tracar 0.9s ease-out backwards;
-}
-
-.boot-fina {
-  stroke-width: 1.6;
-  opacity: 0.65;
-}
-
-/* pulso de luz que corre pela silhueta */
-.boot-corrente {
-  stroke: #eafff2;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 0.09 0.91;
-  filter: drop-shadow(0 0 5px var(--neon));
-  animation: boot-correr 2.6s linear infinite;
-}
-
-.boot-varredura {
-  fill: rgba(57, 255, 136, 0.35);
-  animation: boot-varrer 2.2s ease-in-out infinite alternate;
+/* o neon da imagem surge e fica "respirando" */
+.boot-arte {
+  animation:
+    boot-surgir 0.6s ease-out backwards,
+    boot-respirar 2.4s ease-in-out 0.6s infinite;
 }
 
 .boot-trilho {
   fill: var(--bg);
   stroke: var(--neon);
-  stroke-width: 1.4;
+  stroke-width: 0.8;
 }
 
 .boot-barra {
@@ -540,25 +508,13 @@
 
 @keyframes boot-respirar {
   50% {
-    opacity: 0.45;
+    opacity: 0.78;
   }
 }
 
-@keyframes boot-tracar {
+@keyframes boot-surgir {
   from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes boot-correr {
-  to {
-    stroke-dashoffset: -1;
-  }
-}
-
-@keyframes boot-varrer {
-  to {
-    transform: translateY(64px);
+    opacity: 0;
   }
 }
 
@@ -570,7 +526,7 @@
 
 @keyframes boot-refletir {
   to {
-    transform: translateX(92px);
+    transform: translateX(44px);
   }
 }
 

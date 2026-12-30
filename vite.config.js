@@ -73,7 +73,7 @@ export default defineConfig({
         // persistente habilitado em src/firebase.js) quando logado, ou do
         // localStorage quando não logado — ver usePersistedData.js.
         // O fallback de navegação (/index.html) fica em src/sw.js.
-        globPatterns: ["**/*.{js,css,html,png,svg,ico,mp4}"],
+        globPatterns: ["**/*.{js,css,html,png,webp,svg,ico,mp4}"],
       },
     }),
   ],
