@@ -215,8 +215,7 @@ UFPE/
 │                                  Rules em sincronia (e-mail = EMAIL_PERMITIDO, campos ⊂ DADOS_PADRAO),
 │                                  sem alert/confirm/prompt nativos (#17), check roda o lint (#16)
 ├── public/
-│   ├── capacete-carregando.png   Imagem da tela de loading
-│   └── icon-192/512.png, web-app-manifest-192/512.png (maskable; o 512 é o do manifest), favicon.*, apple-touch-icon.png
+│   └── icon-192/512.png, web-app-manifest-192/512.png (maskable; o 512 é o do manifest), favicon.*, apple-touch-icon.png. Fonte da logo: favicon.svg (os PNG/ICO saem dele)
 └── src/
     ├── main.jsx         Monta <DialogosProvider><App/></DialogosProvider> em StrictMode e importa styles/app.css
     ├── App.jsx          Raiz: estado de UI (aba, drawer aberto, modal período, gatilho novo afazer),
@@ -366,7 +365,7 @@ UFPE/
     │       ├── SeletorUrgencia.jsx Controle segmentado Baixa · Média · Alta (bateria + nome), radiogroup
     │       ├── CampoNumero.jsx     Número com vírgula que grava no blur/Enter (vazio = undefined)
     │       ├── ListaDoDia.jsx      Lista de um dia (Hoje e calendário): ordem/textos de projecao.js, check, lixeira, "+", marcos, arrasto opcional
-    │       ├── CarregandoPainel.jsx Tela de loading (capacete + órbitas CSS)
+    │       ├── CarregandoPainel.jsx Tela de loading (capacete neon em SVG inline, barra indeterminada no visor; CSS `.boot-*` em painel.css)
     │       ├── EstadoVazio.jsx     Mensagem de vazio + botão opcional
     │       ├── Dialogos.jsx        DialogosProvider (fila de diálogos + toast com ação) e a casca `Modal` (Esc/foco via useCaixaModal)
     │       ├── ModalTexto.jsx      Modal com 1 input (usado p/ novo período), sobre a casca `Modal`

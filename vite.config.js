@@ -37,7 +37,7 @@ export default defineConfig({
         start_url: "/",
         scope: "/",
         // Os "any" são transparentes (aba do navegador, splash). O ícone da
-        // tela inicial do Android sai dos "maskable" (fundo roxo opaco): sem
+        // tela inicial do Android sai dos "maskable" (fundo escuro opaco): sem
         // eles, o launcher põe o ícone transparente sobre um fundo BRANCO —
         // foi o que aconteceu enquanto o maskable apontava para um arquivo
         // que não existia (#15). Ícone já instalado não troca sozinho:

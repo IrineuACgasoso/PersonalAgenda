@@ -5,6 +5,14 @@
 
 ---
 
+## 2026-12-30 (35) — Logo e abertura novas, #62
+- **Pedido:** abertura só com o contorno neon de um capacete, barra de carregamento dentro e efeitos ao redor, sem imagem; logo = agenda de energia cercada por um anel dourado.
+- **Decisão:** o pedido citava o capacete do Master Chief (design protegido); foi feito um capacete futurista **original**.
+- **Abertura:** `CarregandoPainel.jsx` é um SVG inline animado em `painel.css` (`.boot-*`): contorno que se traça, pulso de luz, barra no visor, anéis, ondas e faíscas. A barra é **indeterminada** (para em 92%; não há progresso real). Animações desligadas em `prefers-reduced-motion`. `capacete-carregando.png` removido (-170 kB no precache).
+- **Logo:** `public/favicon.svg` agora é vetor de verdade (348 kB → ~4 kB) e é a fonte de todos os PNG/ICO (renderizados no Chrome headless). Maskable e apple-touch com fundo opaco escuro; `icon-*` transparentes.
+- **Verificado:** quadros da abertura em 0,7/2 s e com movimento reduzido (Chrome headless); `npm run lint`, testes e build ✅. **Não testado:** celular de verdade.
+- **➡ Próximo:** ícone já instalado pode não trocar sozinho: desinstalar e instalar de novo. Segue aberto o #57.
+
 ## 2026-12-24 (34) — Hoje: seta ">" encostava no "+"
 - **Pedido:** no celular, o "+" e a seta ">" da Hoje estavam sobrepostos; dar distância.
 - **Causa:** desde a sessão 33 as setas têm 36px com fundo; o "+" é absoluto no canto e a data tinha largura fixa (220px), então a seta passava por baixo do "+" (~9px em 390px).

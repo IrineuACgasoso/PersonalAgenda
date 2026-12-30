@@ -406,73 +406,196 @@
   text-transform: lowercase;
 }
 
-/* Animação de carregamento: capacete parado + fluxo de dados orbitando */
+/* Abertura: contorno neon de um capacete, com a barra dentro do visor.
+   Tudo em SVG (CarregandoPainel.jsx), sem imagem. */
 .painel-carregando {
+  --neon: #39ff88;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 22px;
+  gap: 18px;
 }
 
-.fluxo-dados {
-  position: relative;
-  width: 200px;
-  height: 200px;
-}
-
-.fluxo-capacete {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 162px;
+.boot {
+  width: min(280px, 76vw);
   height: auto;
-  filter: drop-shadow(0 0 14px rgb(0, 0, 0));
-  animation: fluxo-flutuar 3.2s ease-in-out infinite;
+  overflow: visible;
+  fill: none;
 }
 
-@keyframes fluxo-flutuar {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
+.boot circle,
+.boot-capacete {
+  transform-box: view-box;
+  transform-origin: 120px 120px;
+}
+
+.boot-capacete {
+  animation: boot-flutuar 3.6s ease-in-out infinite;
+}
+
+/* brilho borrado atrás do contorno, "respirando" */
+.boot-halo {
+  stroke: var(--neon);
+  stroke-width: 9;
+  fill: rgba(57, 255, 136, 0.06);
+  filter: blur(9px);
+  animation: boot-respirar 2.4s ease-in-out infinite;
+}
+
+.boot-linha {
+  stroke: var(--neon);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 3px rgba(57, 255, 136, 0.8));
+  animation: boot-tracar 0.9s ease-out backwards;
+}
+
+.boot-fina {
+  stroke-width: 1.6;
+  opacity: 0.65;
+}
+
+/* pulso de luz que corre pela silhueta */
+.boot-corrente {
+  stroke: #eafff2;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.09 0.91;
+  filter: drop-shadow(0 0 5px var(--neon));
+  animation: boot-correr 2.6s linear infinite;
+}
+
+.boot-varredura {
+  fill: rgba(57, 255, 136, 0.35);
+  animation: boot-varrer 2.2s ease-in-out infinite alternate;
+}
+
+.boot-trilho {
+  fill: var(--bg);
+  stroke: var(--neon);
+  stroke-width: 1.4;
+}
+
+.boot-barra {
+  fill: url(#boot-barra);
+  transform-box: fill-box;
+  transform-origin: left;
+  transform: scaleX(0.92);
+  animation: boot-encher 3.5s cubic-bezier(0.1, 0.7, 0.2, 1) backwards;
+}
+
+.boot-reflexo {
+  fill: rgba(255, 255, 255, 0.6);
+  animation: boot-refletir 1.3s ease-in-out infinite;
+}
+
+.boot-anel {
+  stroke: rgba(57, 255, 136, 0.45);
+  stroke-width: 1.5;
+  stroke-dasharray: 70 24 4 24;
+  animation: fluxo-girar 14s linear infinite;
+}
+
+.boot-anel-2 {
+  stroke: rgba(129, 140, 248, 0.6);
+  stroke-dasharray: 2 9;
+  animation-duration: 20s;
+  animation-direction: reverse;
+}
+
+.boot-onda {
+  stroke: var(--neon);
+  stroke-width: 1.2;
+  opacity: 0;
+  animation: boot-expandir 3s ease-out infinite;
+}
+
+.boot-onda-2 {
+  animation-delay: 1.5s;
+}
+
+.boot-faiscas circle {
+  fill: var(--neon);
+  opacity: 0;
+  animation: boot-subir 2.8s ease-out infinite;
+}
+
+.boot-faiscas circle:nth-child(2n) {
+  fill: #a5b4fc;
+  animation-delay: 0.9s;
+}
+
+.boot-faiscas circle:nth-child(3n) {
+  animation-delay: 1.7s;
+}
+
+@keyframes boot-flutuar {
   50% {
     transform: translateY(-4px);
   }
 }
 
-/* anéis orbitais tracejados */
-.fluxo-anel {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
+@keyframes boot-respirar {
+  50% {
+    opacity: 0.45;
+  }
 }
 
-.fluxo-anel circle {
-  fill: none;
-  stroke-width: 1.4;
+@keyframes boot-tracar {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
 
-.fluxo-anel-1 circle {
-  stroke: rgba(99, 102, 241, 0.35);
-  stroke-dasharray: 3 9;
-  animation: fluxo-girar 9s linear infinite;
+@keyframes boot-correr {
+  to {
+    stroke-dashoffset: -1;
+  }
 }
 
-.fluxo-anel-2 circle {
-  stroke: rgba(56, 189, 248, 0.3);
-  stroke-dasharray: 2 7;
-  animation: fluxo-girar 6.5s linear infinite reverse;
+@keyframes boot-varrer {
+  to {
+    transform: translateY(64px);
+  }
 }
 
-.fluxo-anel-3 circle {
-  stroke: rgba(250, 204, 21, 0.28);
-  stroke-dasharray: 1 6;
-  animation: fluxo-girar 4.5s linear infinite;
+@keyframes boot-encher {
+  from {
+    transform: scaleX(0);
+  }
 }
 
+@keyframes boot-refletir {
+  to {
+    transform: translateX(92px);
+  }
+}
+
+@keyframes boot-expandir {
+  from {
+    transform: scale(0.9);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes boot-subir {
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+}
+
+/* também gira o ícone de status da sincronização */
 @keyframes fluxo-girar {
   from {
     transform: rotate(0deg);
@@ -482,67 +605,11 @@
   }
 }
 
-/* partículas viajando pelas órbitas, via motion path circular */
-.fluxo-particula {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #818cf8;
-  box-shadow: 0 0 6px 1px rgba(129, 140, 248, 0.9);
-  offset-rotate: 0deg;
-  animation: fluxo-orbitar linear infinite;
-}
-
-@keyframes fluxo-orbitar {
-  from {
-    offset-distance: 0%;
+/* A regra global só encurta a duração; em loop infinito isso viraria pisca-pisca. */
+@media (prefers-reduced-motion: reduce) {
+  .boot * {
+    animation: none;
   }
-  to {
-    offset-distance: 100%;
-  }
-}
-
-.fluxo-p1 {
-  offset-path: circle(94px at 100px 100px);
-  animation-duration: 5.5s;
-}
-.fluxo-p2 {
-  offset-path: circle(94px at 100px 100px);
-  animation-duration: 5.5s;
-  animation-delay: -2.75s;
-  background: #a5b4fc;
-  box-shadow: 0 0 6px 1px rgba(165, 180, 252, 0.9);
-}
-.fluxo-p3 {
-  offset-path: circle(78px at 100px 100px);
-  animation-duration: 4s;
-  animation-direction: reverse;
-  background: #38bdf8;
-  box-shadow: 0 0 6px 1px rgba(56, 189, 248, 0.9);
-}
-.fluxo-p4 {
-  offset-path: circle(78px at 100px 100px);
-  animation-duration: 4s;
-  animation-direction: reverse;
-  animation-delay: -2s;
-  background: #7dd3fc;
-  box-shadow: 0 0 6px 1px rgba(125, 211, 252, 0.9);
-}
-.fluxo-p5 {
-  offset-path: circle(62px at 100px 100px);
-  animation-duration: 3s;
-  background: #facc15;
-  box-shadow: 0 0 6px 1px rgba(250, 204, 21, 0.9);
-}
-.fluxo-p6 {
-  offset-path: circle(62px at 100px 100px);
-  animation-duration: 3s;
-  animation-delay: -1.5s;
-  background: #fde68a;
-  box-shadow: 0 0 6px 1px rgba(253, 230, 138, 0.9);
 }
 
 .painel-carregando-texto {
